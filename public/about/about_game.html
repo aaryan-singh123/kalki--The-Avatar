@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Game</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Rajdhani:wght@300;500;700&display=swap"
+        rel="stylesheet">
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        /* Custom Font Assignments */
+        .font-mythic {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-tech {
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #1a0500;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ff6600;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff8533;
+        }
+
+        /* Glassmorphism Utility */
+        .glass-card {
+            background: rgba(20, 10, 5, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 100, 0, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.7);
+        }
+
+        /* Text Glow Animation */
+        .text-glow {
+            text-shadow: 0 0 10px rgba(255, 100, 0, 0.5);
+            animation: pulse-glow 3s infinite alternate;
+        }
+
+        @keyframes pulse-glow {
+            0% {
+                text-shadow: 0 0 10px rgba(255, 100, 0, 0.3);
+            }
+
+            100% {
+                text-shadow: 0 0 20px rgba(255, 165, 0, 0.8), 0 0 10px rgba(255, 69, 0, 0.6);
+            }
+        }
+
+        /* Entrance Animations */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .delay-100 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-200 {
+            animation-delay: 0.3s;
+        }
+
+        .delay-300 {
+            animation-delay: 0.5s;
+        }
+
+        .delay-400 {
+            animation-delay: 0.7s;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body
+    class="bg-black text-white overflow-hidden m-0 p-0 antialiased font-tech selection:bg-orange-600 selection:text-white">
+
+    <!-- 3D Background Container -->
+    <div id="canvas-container" class="fixed inset-0 z-0 pointer-events-none"></div>
+
+    <!-- Main Overlay Content -->
+    <div class="relative z-10 w-full h-screen overflow-y-auto">
+
+        <!-- Navigation Mockup -->
+        <nav
+            class="fixed top-0 w-full z-50 px-6 py-4 flex justify-between items-center bg-gradient-to-b from-black/80 to-transparent pointer-events-none">
+            <div
+                class="text-2xl font-mythic font-bold text-orange-500 tracking-widest pointer-events-auto cursor-pointer hover:text-orange-300 transition-colors">
+                KALKI</div>
+            <button
+                class="pointer-events-auto px-6 py-2 border border-orange-500/50 rounded-full text-orange-400 hover:bg-orange-600 hover:text-white transition-all duration-300 uppercase tracking-wider text-sm">
+                <a href="../homepage/home.html"
+                    class="home-btn px-8 py-2 rounded-full uppercase tracking-tighter text-sm">
+                    Home
+                </a>
+            </button>
+        </nav>
+
+        <!-- Content Container -->
+        <div class="container mx-auto px-4 pt-24 pb-20 max-w-5xl">
+
+            <!-- Header Section -->
+            <header class="text-center mb-16 fade-in-up">
+                <h2 class="text-orange-400 tracking-[0.2em] text-sm font-bold uppercase mb-2">ABOUT GAME</h2>
+                <h1 class="text-5xl md:text-7xl font-mythic font-bold text-white mb-4 text-glow">
+                    KALKI: <span class="text-transparent bg-clip-text bg-gradient-to-r from-orange-400 to-red-600">THE
+                        AVATAR</span>
+                </h1>
+                <div class="h-1 w-24 bg-gradient-to-r from-transparent via-orange-500 to-transparent mx-auto mt-6">
+                </div>
+            </header>
+
+            <!-- Main Content Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+
+                <!-- Left Column: The Narrative (Main Story) -->
+                <div class="md:col-span-7 space-y-8">
+
+                    <!-- Section: Synopsis -->
+                    <div
+                        class="glass-card p-8 rounded-2xl fade-in-up delay-100 hover:border-orange-500/50 transition-colors duration-300 group">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-2 h-8 bg-orange-600 rounded-sm"></div>
+                            <h3
+                                class="text-2xl font-mythic text-orange-100 group-hover:text-orange-400 transition-colors">
+                                The Prophecy Unfolds</h3>
+                        </div>
+                        <p class="text-lg text-gray-300 leading-relaxed">
+                            <strong class="text-orange-400">Kalki: The Avatar</strong> is a story-driven visual novel
+                            game inspired by Indian mythology and set in a futuristic world. The game follows the
+                            journey of Kalki, the final avatar, who rises in an age of darkness to restore balance,
+                            truth, and justice.
+                        </p>
+                        <p class="text-gray-400 mt-4 leading-relaxed">
+                            The game aims to blend mythology with modern technology, offering players not just
+                            entertainment, but a meaningful narrative experience that explores the battle between good
+                            and evil in the modern age.
+                        </p>
+                    </div>
+
+                    <!-- Section: Gameplay -->
+                    <div
+                        class="glass-card p-8 rounded-2xl fade-in-up delay-200 hover:border-orange-500/50 transition-colors duration-300 group">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-2 h-8 bg-orange-600 rounded-sm"></div>
+                            <h3
+                                class="text-2xl font-mythic text-orange-100 group-hover:text-orange-400 transition-colors">
+                                Interactive Destiny</h3>
+                        </div>
+                        <p class="text-gray-300 leading-relaxed mb-4">
+                            The gameplay focuses on interactive storytelling, where players progress through powerful
+                            dialogues, cinematic scenes, and meaningful choices.
+                        </p>
+                        <ul class="space-y-3 mt-4">
+                            <li class="flex items-start gap-3">
+                                <span class="text-orange-500 mt-1">❖</span>
+                                <span class="text-gray-400">Each decision affects the flow of the story, making the
+                                    player an active part of Kalki’s destiny.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-orange-500 mt-1">❖</span>
+                                <span class="text-gray-400">Complete levels to unlock new chapters, encountering moral
+                                    conflicts and hidden truths.</span>
+                            </li>
+                            <li class="flex items-start gap-3">
+                                <span class="text-orange-500 mt-1">❖</span>
+                                <span class="text-gray-400">Face symbolic challenges that test wisdom, courage, and
+                                    righteousness.</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                </div>
+
+                <!-- Right Column: Tech Specs & Features -->
+                <div class="md:col-span-5 space-y-8">
+
+                    <!-- Section: Features -->
+                    <div class="glass-card p-8 rounded-2xl fade-in-up delay-300">
+                        <h3 class="text-xl font-mythic text-orange-200 mb-6 border-b border-orange-500/30 pb-2">Key
+                            Features</h3>
+
+                        <div class="space-y-6">
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="p-3 bg-orange-900/30 rounded-lg border border-orange-500/30 text-orange-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white">Single Player Web-Based</h4>
+                                    <p class="text-sm text-gray-500">Accessible anywhere directly in the browser.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="p-3 bg-orange-900/30 rounded-lg border border-orange-500/30 text-orange-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white">Divine Futuristic Theme</h4>
+                                    <p class="text-sm text-gray-500">Immersive UI with animated transitions.</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="p-3 bg-orange-900/30 rounded-lg border border-orange-500/30 text-orange-400">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-white">Audio Experience</h4>
+                                    <p class="text-sm text-gray-500">Background music & Cinematic sound.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <footer class="mt-20 text-center text-gray-500 text-sm fade-in-up delay-400">
+                <p class="font-mythic text-orange-500/50">Restoring Balance in the Age of Darkness</p>
+            </footer>
+
+        </div>
+    </div>
+
+    <script>
+        // --- 3D Background Logic (Three.js) ---
+
+        const container = document.getElementById('canvas-container');
+
+        // Scene Setup
+        const scene = new THREE.Scene();
+        // Add subtle fog for depth
+        scene.fog = new THREE.FogExp2(0x000000, 0.02);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+
+        const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        container.appendChild(renderer.domElement);
+
+        // --- Objects ---
+
+        // 1. Central Core (Icosahedron - Tech Symbol)
+        const geometryCore = new THREE.IcosahedronGeometry(1, 1);
+        const materialCore = new THREE.MeshBasicMaterial({
+            color: 0xff4500, // Orange Red
+            wireframe: true,
+            transparent: true,
+            opacity: 0.8
+        });
+        const core = new THREE.Mesh(geometryCore, materialCore);
+        scene.add(core);
+
+        // 2. Outer Halo (Torus - Divine Symbol)
+        const geometryHalo = new THREE.TorusGeometry(1.8, 0.02, 16, 100);
+        const materialHalo = new THREE.MeshBasicMaterial({ color: 0xffaa00 });
+        const halo = new THREE.Mesh(geometryHalo, materialHalo);
+        halo.rotation.x = Math.PI / 2;
+        scene.add(halo);
+
+        const geometryHalo2 = new THREE.TorusGeometry(2.2, 0.01, 16, 100);
+        const halo2 = new THREE.Mesh(geometryHalo2, materialHalo);
+        halo2.rotation.x = Math.PI / 1.5;
+        scene.add(halo2);
+
+        // 3. Particle System (Embers/Energy)
+        const particlesGeometry = new THREE.BufferGeometry();
+        const particlesCount = 700;
+
+        const posArray = new Float32Array(particlesCount * 3);
+
+        for (let i = 0; i < particlesCount * 3; i++) {
+            // Spread particles around
+            posArray[i] = (Math.random() - 0.5) * 15;
+        }
+
+        particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+        const particlesMaterial = new THREE.PointsMaterial({
+            size: 0.04,
+            color: 0xffa500, // Orange
+            transparent: true,
+            opacity: 0.8,
+        });
+
+        const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+        scene.add(particlesMesh);
+
+        // --- Interaction ---
+
+        let mouseX = 0;
+        let mouseY = 0;
+
+        document.addEventListener('mousemove', (event) => {
+            mouseX = event.clientX / window.innerWidth - 0.5;
+            mouseY = event.clientY / window.innerHeight - 0.5;
+        });
+
+        // --- Animation Loop ---
+
+        const clock = new THREE.Clock();
+
+        function animate() {
+            const elapsedTime = clock.getElapsedTime();
+
+            requestAnimationFrame(animate);
+
+            // Rotate Core
+            core.rotation.y += 0.005;
+            core.rotation.x += 0.002;
+
+            // Pulse Core scale
+            const scale = 1 + Math.sin(elapsedTime * 2) * 0.05;
+            core.scale.set(scale, scale, scale);
+
+            // Rotate Halos
+            halo.rotation.z -= 0.01;
+            halo.rotation.x = (Math.PI / 2) + Math.sin(elapsedTime) * 0.1;
+
+            halo2.rotation.z += 0.005;
+            halo2.rotation.y += 0.002;
+
+            // Rotate Particles slowly
+            particlesMesh.rotation.y = elapsedTime * 0.05;
+            particlesMesh.rotation.x = mouseY * 0.5; // React to mouse slightly
+
+            // Parallax Camera Movement
+            camera.position.x += (mouseX * 1 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 1 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+
+            renderer.render(scene, camera);
+        }
+
+        animate();
+
+        // --- Resize Handler ---
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+    </script>
+</body>
+
+</html>

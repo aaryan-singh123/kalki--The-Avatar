@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cryo-Link | High Viz</title>
+    <style>
+        :root {
+            --neon: #00e5ff;
+            --neon-glow: #00e5ff80;
+            --bg-dark: #0f172a;
+            --panel: #1e293b;
+            --pipe-inactive: #475569;
+            --pipe-active: #06b6d4;
+            --pipe-core-off: #0f172a;
+            --pipe-core-on: #ffffff;
+            --start: #22c55e;
+            --end: #ef4444;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            background: var(--bg-dark);
+            color: var(--text-main);
+            font-family: system-ui, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* BACK BUTTON STYLE */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: rgba(15, 23, 42, 0.85);
+            color: var(--neon);
+            border: 2px solid var(--neon);
+            border-radius: 8px;
+            font-family: system-ui, sans-serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 10000;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 10px var(--neon-glow);
+            backdrop-filter: blur(4px);
+        }
+
+        .back-btn:hover {
+            background: var(--neon);
+            color: var(--bg-dark);
+            box-shadow: 0 0 20px var(--neon);
+        }
+
+        .bg-pattern {
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle at 2px 2px, rgba(255, 255, 255, 0.05) 1px, transparent 0);
+            background-size: 30px 30px;
+            z-index: -1;
+        }
+
+        .hud {
+            width: 95%;
+            max-width: 600px;
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 25px;
+            background: var(--panel);
+            border-radius: 16px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .hud-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .value.highlight {
+            color: var(--neon);
+            text-shadow: 0 0 15px var(--neon-glow);
+        }
+
+        .value.danger {
+            color: var(--end);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        .board-wrapper {
+            padding: 10px;
+            background: #151f32;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            border: 2px solid #334155;
+        }
+
+        #grid {
+            display: grid;
+            gap: 2px;
+            background: #0f172a;
+        }
+
+        .cell {
+            background: #1e293b;
+            position: relative;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.1s;
+        }
+
+        .cell:active {
+            background: #334155;
+        }
+
+        svg {
+            pointer-events: none;
+            width: 100%;
+            height: 100%;
+            display: block;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .pipe-body {
+            fill: none;
+            stroke: var(--pipe-inactive);
+            stroke-width: 32;
+            stroke-linecap: round;
+            transition: stroke 0.3s ease;
+            filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.3));
+        }
+
+        .pipe-core {
+            fill: none;
+            stroke: var(--pipe-core-off);
+            stroke-width: 10;
+            stroke-linecap: round;
+            opacity: 0.5;
+            transition: stroke 0.3s ease, opacity 0.3s;
+        }
+
+        .joint {
+            fill: var(--pipe-inactive);
+            transition: fill 0.3s ease;
+        }
+
+        .cell.active .pipe-body {
+            stroke: var(--pipe-active);
+            filter: drop-shadow(0 0 8px var(--pipe-active));
+        }
+
+        .cell.active .pipe-core {
+            stroke: var(--pipe-core-on);
+            opacity: 1;
+        }
+
+        .cell.active .joint {
+            fill: var(--pipe-active);
+        }
+
+        .marker {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            z-index: 10;
+            border: 3px solid #fff;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .marker.start {
+            background: var(--start);
+            box-shadow: 0 0 20px var(--start);
+        }
+
+        .marker.end {
+            background: var(--end);
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            padding: 20px;
+        }
+
+        .modal.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal h1 {
+            font-size: 2.5rem;
+            margin: 0 0 15px 0;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 800;
+        }
+
+        .modal p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: var(--neon);
+            color: #0f172a;
+            border: none;
+            padding: 16px 40px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0, 229, 255, 0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 229, 255, 0.5);
+        }
+
+        .btn.retry {
+            background: var(--end);
+            color: white;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+    </style>
+</head>
+
+<body>
+    <button class="back-btn" onclick="goBack()">← BACK</button>
+
+    <audio id="bgm" loop>
+        <source src="game_bgm.mpeg" type="audio/mpeg">
+    </audio>
+
+    <div class="bg-pattern"></div>
+    <div class="hud">
+        <div class="hud-group"><span class="label">Sector</span><span class="value" id="level-txt">1 / 2</span></div>
+        <div class="hud-group" style="align-items: flex-end;"><span class="label">Time</span><span
+                class="value highlight" id="timer-txt">01:30</span></div>
+    </div>
+    <div class="board-wrapper">
+        <div id="grid"></div>
+    </div>
+
+    <div id="modal-start" class="modal visible">
+        <h1 style="color:var(--neon)">SYSTEM ERROR</h1>
+        <p>Air pipes Dislocated<br>Connect <span style="color:var(--start)">Green</span> to <span
+                style="color:var(--end)">Red</span></p>
+        <button class="btn" onclick="Game.init(0)">Start</button>
+    </div>
+    <div id="modal-next" class="modal">
+        <h1 style="color:var(--start)">CIRCUIT STABLE</h1>
+        <button class="btn" onclick="Game.nextLevel()">Continue</button>
+    </div>
+    <div id="modal-fail" class="modal">
+        <h1 style="color:var(--end)">TIMEOUT</h1>
+        <button class="btn retry" onclick="Game.retry()">Retry</button>
+    </div>
+    <div id="modal-win" class="modal">
+        <h1 style="color:var(--start)">SYSTEM RESTORED</h1>
+        <p>All air pipes are allocated properly</p>
+        <button class="btn" onclick="Game.finish()">Continue</button>
+    </div>
+
+    <script>
+        function goBack() {
+            window.parent.postMessage("GO_BACK", "*");
+        }
+
+        const Game = {
+            conf: [{ r: 6, c: 6, t: 90 }, { r: 9, c: 9, t: 120 }],
+            curr: 0, grid: [], timer: null, time: 0, lock: false,
+            sPos: { r: 0, c: 0 }, ePos: { r: 0, c: 0 },
+
+            // Audio Logic added here
+            audio: document.getElementById('bgm'),
+            startAudio() {
+                this.audio.volume = 0.4; // Set volume to 40%
+                this.audio.play().catch(e => console.log("Audio autoplay failed, user interaction needed"));
+            },
+            stopAudio() {
+                this.audio.pause();
+                this.audio.currentTime = 0;
+            },
+
+            init(idx) {
+                // Play audio on first start
+                if (idx === 0) this.startAudio();
+
+                this.curr = idx; this.time = this.conf[idx].t; this.lock = false;
+                this.switchModal(null); this.updateUI(idx); this.gen(this.conf[idx]); this.tick();
+            },
+            retry() { this.init(this.curr); },
+            nextLevel() { this.init(this.curr + 1); },
+            finish() {
+                this.stopAudio(); // Stop audio on finish
+                window.parent.postMessage("GAME_COMPLETED", "*");
+            },
+            switchModal(id) {
+                document.querySelectorAll('.modal').forEach(m => m.classList.remove('visible'));
+                if (id) document.getElementById(id).classList.add('visible');
+            },
+            updateUI(idx) { document.getElementById('level-txt').innerText = `${idx + 1} / ${this.conf.length}`; },
+            gen(cf) {
+                const gEl = document.getElementById('grid'); gEl.innerHTML = '';
+                const sz = Math.floor(Math.min((window.innerWidth - 30) / cf.c, (window.innerHeight - 180) / cf.r));
+                gEl.style.gridTemplateColumns = `repeat(${cf.c}, ${sz}px)`;
+                this.grid = Array(cf.r).fill().map((_, r) => Array(cf.c).fill().map((_, c) => ({ r, c, m: 0, rot: 0, v: 0, a: 0 })));
+                let st = [{ r: 0, c: 0 }]; this.grid[0][0].v = 1;
+                this.sPos = { r: 0, c: 0 }; this.ePos = { r: cf.r - 1, c: cf.c - 1 };
+                while (st.length) {
+                    let cur = st.pop(), nbs = [];
+                    [[-1, 0, 1, 4], [1, 0, 4, 1], [0, -1, 8, 2], [0, 1, 2, 8]].forEach(([dr, dc, d, o]) => {
+                        let nr = cur.r + dr, nc = cur.c + dc;
+                        if (nr >= 0 && nr < cf.r && nc >= 0 && nc < cf.c && !this.grid[nr][nc].v) nbs.push({ r: nr, c: nc, d, o });
+                    });
+                    if (nbs.length) {
+                        st.push(cur);
+                        let nx = nbs[Math.floor(Math.random() * nbs.length)];
+                        this.grid[cur.r][cur.c].m |= nx.d; this.grid[nx.r][nx.c].m |= nx.o; this.grid[nx.r][nx.c].v = 1;
+                        st.push({ r: nx.r, c: nx.c });
+                    }
+                }
+                this.grid.forEach(row => row.forEach(c => {
+                    let d = document.createElement('div'); d.className = 'cell'; d.style.width = d.style.height = `${sz}px`;
+                    if (c.r == this.sPos.r && c.c == this.sPos.c) d.innerHTML += `<div class="marker start"></div>`;
+                    if (c.r == this.ePos.r && c.c == this.ePos.c) d.innerHTML += `<div class="marker end"></div>`;
+                    c.rot = Math.floor(Math.random() * 4) * 90;
+                    d.innerHTML += this.svg(c.m);
+                    let s = d.querySelector('svg'); s.style.transform = `rotate(${c.rot}deg)`;
+                    d.onclick = () => { if (!this.lock) { c.rot = (c.rot + 90) % 360; s.style.transform = `rotate(${parseInt(s.style.transform.replace(/\D/g, '')) + 90}deg)`; this.chk(true); } };
+                    c.el = d; gEl.appendChild(d);
+                }));
+                this.chk(false);
+            },
+            svg(m) {
+                let p = (m & 1 ? "M50 50L50 0 " : "") + (m & 2 ? "M50 50L100 50 " : "") + (m & 4 ? "M50 50L50 100 " : "") + (m & 8 ? "M50 50L0 50 " : "");
+                return `<svg viewBox="0 0 100 100"><path class="pipe-body" d="${p}"/><path class="pipe-core" d="${p}"/>${m ? `<circle class="joint" cx="50" cy="50" r="16"/>` : ''}</svg>`;
+            },
+            chk(win) {
+                this.grid.flat().forEach(c => { c.a = 0; c.el.classList.remove('active'); });
+                let q = [this.grid[this.sPos.r][this.sPos.c]], done = false;
+                if (q[0]) { q[0].a = 1; q[0].el.classList.add('active'); }
+                while (q.length) {
+                    let c = q.shift(), cd = this.getD(c.m, c.rot);
+                    [[-1, 0, 1, 4], [1, 0, 4, 1], [0, -1, 8, 2], [0, 1, 2, 8]].forEach(([dr, dc, d, o]) => {
+                        let nr = c.r + dr, nc = c.c + dc;
+                        if (nr >= 0 && nr < this.grid.length && nc >= 0 && nc < this.grid[0].length) {
+                            let n = this.grid[nr][nc];
+                            if (!n.a && (cd & d) && (this.getD(n.m, n.rot) & o)) {
+                                n.a = 1; n.el.classList.add('active'); q.push(n);
+                                if (nr == this.ePos.r && nc == this.ePos.c) done = true;
+                            }
+                        }
+                    });
+                }
+                if (done && win) this.end(1);
+            },
+            getD(m, r) { let s = (r % 360) / 90; return ((m << s) | (m >> (4 - s))) & 15; },
+            tick() { clearInterval(this.timer); this.uiT(); this.timer = setInterval(() => { this.time--; this.uiT(); if (this.time <= 0) this.end(0); }, 1000); },
+            uiT() {
+                let el = document.getElementById('timer-txt'), m = Math.floor(this.time / 60), s = this.time % 60;
+                el.innerText = `0${m}:${s < 10 ? '0' + s : s}`;
+                el.classList.toggle('danger', this.time < 15);
+            },
+            end(res) {
+                this.lock = true; clearInterval(this.timer);
+                setTimeout(() => {
+                    if (!res) this.switchModal('modal-fail');
+                    else if (this.curr < this.conf.length - 1) this.switchModal('modal-next');
+                    else this.switchModal('modal-win');
+                }, 600);
+            }
+        };
+    </script>
+</body>
+
+</html>

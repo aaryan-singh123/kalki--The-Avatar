@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Hacker Input Over Video</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* BACK BUTTON STYLE */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #d8a519;
+            border: 2px solid #d8a519;
+            border-radius: 4px;
+            font-family: "Roboto Mono", monospace;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 10000;
+            transition: 0.2s;
+            text-transform: uppercase;
+        }
+
+        .back-btn:hover {
+            background: #d8a519;
+            color: #000;
+            box-shadow: 0 0 15px #d8a519;
+        }
+
+        .bg-video {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+            background: #000;
+        }
+
+        .bg-video video {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .hacker-container {
+            position: fixed;
+            top: 55.4%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 90%;
+            max-width: 800px;
+        }
+
+        .single-line {
+            width: 35%;
+            background: #000;
+            border-radius: 6px;
+            padding: 12px 15px;
+            color: #d8a519;
+            font-family: "Roboto Mono", monospace;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            outline: none;
+            border: 2px solid rgba(224, 187, 19, 0.925);
+            box-shadow: 0 0 15px rgba(185, 153, 7, 0.836);
+            white-space: nowrap;
+            overflow-x: auto;
+            caret-color: #d8a417;
+            min-height: 50px;
+            text-align: left;
+            opacity: 0;
+            animation: fadeInInput 1.5s ease forwards;
+            animation-delay: 0.5s;
+        }
+
+        @keyframes fadeInInput {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .single-line:empty::before {
+            content: "password...";
+            color: rgba(241, 167, 7, 0.6);
+            pointer-events: none;
+        }
+
+        .single-line:focus {
+            box-shadow: 0 0 25px rgba(233, 175, 14, 1);
+            border-color: #ffd700;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            width: min(78vw, 760px);
+            background: linear-gradient(180deg, rgba(10, 10, 10, 0.98), rgba(20, 20, 20, 0.99));
+            border-radius: 16px;
+            padding: 40px 36px;
+            border: 3px solid rgba(228, 177, 10, 0.767);
+            box-shadow: 0 0 30px rgba(233, 175, 14, 0.5);
+            color: #eaffed;
+            font-family: "Roboto Mono", monospace;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            align-items: center;
+        }
+
+        .modal.success {
+            border-color: rgba(0, 200, 96, 0.8);
+        }
+
+        .modal.error {
+            border-color: rgba(220, 30, 30, 0.85);
+        }
+
+        .modal h2 {
+            margin: 0;
+            color: #00ff88;
+            font-size: 42px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .modal h2.start-title {
+            color: #eabb13;
+        }
+
+        .modal p {
+            margin: 0;
+            color: #fff;
+            font-size: 20px;
+            font-weight: 500;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 18px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 16px 32px;
+            border-radius: 8px;
+            border: 2px solid rgba(224, 184, 3, 1);
+            background: rgba(245, 149, 5, 0.2);
+            color: #ffd700;
+            cursor: pointer;
+            font-family: "Roboto Mono", monospace;
+            font-size: 18px;
+            font-weight: 700;
+            text-transform: uppercase;
+            transition: transform .12s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            background: rgba(245, 149, 5, 0.4);
+            color: #fff;
+        }
+
+        .btn.primary {
+            color: #00ff88;
+            border: 2px solid #00ff88;
+        }
+
+        .info-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #000;
+            border: 2px solid #eabb13;
+            color: #eabb13;
+            font-family: "Roboto Mono", monospace;
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 9999;
+        }
+
+        .info-panel {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9998;
+            backdrop-filter: blur(5px);
+        }
+
+        .info-content {
+            width: min(80vw, 720px);
+            padding: 40px;
+            border-radius: 14px;
+            background: #000;
+            border: 2px solid #eabb13;
+            text-align: center;
+            color: #e8fcd9;
+            font-family: "Roboto Mono", monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="back-btn" onclick="goBack()">← BACK</button>
+
+    <audio id="hackerBgm" loop>
+        <source src="game_bgm.mpeg" type="audio/mpeg">
+    </audio>
+    <div id="infoBtn" class="info-btn">i</div>
+    <div id="infoPanel" class="info-panel">
+        <div class="info-content">
+            <h2>Game Information</h2>
+            <p>Enter the correct password to unlock. Hint: "kalki"</p>
+            <button id="infoClose" class="btn primary">Close</button>
+        </div>
+    </div>
+    <div class="bg-video"><video autoplay muted loop playsinline preload="auto">
+            <source src="game1bg.mp4" type="video/mp4" />
+        </video></div>
+    <div class="hacker-container">
+        <div id="single" class="single-line" contenteditable="true" spellcheck="false"></div>
+    </div>
+    <div id="modalStart" class="modal-overlay active">
+        <div class="modal">
+            <h2 class="start-title">SECURITY LOCK</h2>
+            <p>Input the correct password to unlock the box.</p>
+            <div class="btn-row"><button class="btn primary" id="btnStartGame">DECRYPT BOX</button></div>
+        </div>
+    </div>
+    <div id="modalSuccess" class="modal-overlay">
+        <div class="modal success">
+            <h2>BOX UNLOCKED</h2>
+            <p>Access Granted.</p>
+            <div class="btn-row"><button class="btn primary" id="succNext">Next</button></div>
+        </div>
+    </div>
+    <div id="modalError" class="modal-overlay">
+        <div class="modal error">
+            <h2 style="color:#ff6b6b">Wrong password</h2>
+            <p>Try again.</p>
+            <div class="btn-row"><button class="btn primary" id="errRetry">Retry</button></div>
+        </div>
+    </div>
+
+    <script>
+        function goBack() { window.parent.postMessage("GO_BACK", "*"); }
+
+        document.getElementById("infoBtn").onclick = () => document.getElementById("infoPanel").style.display = "flex";
+        document.getElementById("infoClose").onclick = () => document.getElementById("infoPanel").style.display = "none";
+        const bgm = document.getElementById("hackerBgm");
+        bgm.volume = 0.4;
+        const single = document.getElementById("single");
+        document.getElementById("btnStartGame").addEventListener("click", () => {
+            document.getElementById("modalStart").classList.remove("active");
+            bgm.play().catch(e => console.log(e));
+            setTimeout(() => single.focus(), 100);
+        });
+        single.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                if (single.innerText.trim().toLowerCase() === "kalki") {
+                    document.getElementById("modalSuccess").style.display = "flex";
+                    bgm.pause();
+                } else {
+                    document.getElementById("modalError").style.display = "flex";
+                }
+            }
+        });
+        document.getElementById("succNext").addEventListener("click", () => { window.parent.postMessage("GAME_COMPLETED", "*"); });
+        document.getElementById("errRetry").addEventListener("click", () => { window.location.reload(); });
+    </script>
+</body>
+
+</html>

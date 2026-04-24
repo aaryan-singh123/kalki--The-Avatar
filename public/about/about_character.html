@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Characters</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Rajdhani:wght@500;600;700&display=swap"
+        rel="stylesheet">
+
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        .font-mythic {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-tech {
+            font-family: 'Rajdhani', sans-serif;
+        }
+
+        body {
+            background-color: #0b101a;
+            color: #ffffff;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* Gradient Auras for Characters */
+        .aura {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150%;
+            height: 100%;
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 1;
+            transition: background 0.5s ease;
+        }
+
+        .power-air {
+            background: radial-gradient(circle at bottom, rgba(20, 184, 166, 0.4) 0%, transparent 60%);
+        }
+
+        .power-water {
+            background: radial-gradient(circle at bottom, rgba(59, 130, 246, 0.4) 0%, transparent 60%);
+        }
+
+        .power-fire {
+            background: radial-gradient(circle at bottom, rgba(249, 115, 22, 0.4) 0%, transparent 60%);
+        }
+
+        .power-earth {
+            background: radial-gradient(circle at bottom, rgba(234, 179, 8, 0.4) 0%, transparent 60%);
+        }
+
+        .power-space {
+            background: radial-gradient(circle at bottom, rgba(168, 85, 247, 0.4) 0%, transparent 60%);
+        }
+
+        /* Smooth UI Transitions */
+        .fade-transition {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .fade-out {
+            opacity: 0;
+            transform: translateX(-20px);
+        }
+
+        /* Diamond shape class */
+        .diamond-slot {
+            width: 44px;
+            height: 44px;
+            transform: rotate(45deg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .diamond-content {
+            transform: rotate(-45deg);
+        }
+    </style>
+</head>
+
+<body class="font-tech m-0 p-0 antialiased selection:bg-orange-600">
+
+    <div id="canvas-container" class="fixed inset-0 z-0 pointer-events-none opacity-60"></div>
+
+    <nav class="absolute top-0 w-full p-6 z-50 flex items-center">
+        <a href="../homepage/home.html"
+            class="flex items-center gap-2 text-gray-300 hover:text-white transition relative z-10">
+            <i class="ph ph-house text-2xl"></i>
+            <span class="tracking-widest uppercase font-bold text-sm">Home</span>
+        </a>
+
+        <div class="absolute left-1/2 -translate-x-1/2 flex gap-2" id="char-tabs">
+        </div>
+    </nav>
+
+    <main class="relative w-full h-screen flex z-20">
+
+        <div class="flex-1 relative h-full">
+
+            <div class="absolute top-24 left-16 z-30 fade-transition" id="ui-info-left">
+                <div class="flex items-center gap-4">
+                    <h1 id="ui-name"
+                        class="text-6xl font-mythic font-bold uppercase tracking-wider text-white drop-shadow-lg">AERO
+                    </h1>
+                </div>
+                <p id="ui-power" class="text-gray-300 text-lg mt-2 tracking-wide border-l-2 pl-3 border-[#14b8a6]">
+                    Power: Divine AIR</p>
+            </div>
+
+            <div class="absolute bottom-0 left-[10%] w-[60%] h-[85%] flex justify-center items-end z-20">
+                <div id="ui-aura" class="aura power-air"></div>
+                <img id="ui-img" src="aero.png" alt="Character"
+                    class="h-[95%] w-auto object-contain filter drop-shadow-[0_10px_30px_rgba(0,0,0,0.8)] fade-transition relative z-10"
+                    onerror="this.src='https://via.placeholder.com/600x900/111/444?text=IMAGE+NOT+FOUND'">
+            </div>
+
+        </div>
+
+        <div
+            class="w-[380px] h-full bg-[#0a0f16]/95 border-l border-white/10 flex flex-col pt-24 z-30 shadow-[-10px_0_30px_rgba(0,0,0,0.5)]">
+
+            <div class="bg-[#141b26] py-8 flex flex-col items-center border-y border-white/5 relative fade-transition"
+                id="ui-highlight-box">
+                <div id="ui-icon-box"
+                    class="w-16 h-16 bg-[#14b8a6] diamond-slot mb-6 shadow-[0_0_20px_rgba(20,184,166,0.4)]">
+                    <i id="ui-icon" class="ph-fill ph-wind text-3xl text-black diamond-content"></i>
+                </div>
+
+                <h2 id="ui-role" class="text-xl font-bold text-white tracking-widest uppercase">THE ASSASSIN</h2>
+                <p id="ui-subrole" class="text-[#14b8a6] text-sm font-bold tracking-widest uppercase mt-1">STRATEGIST
+                </p>
+            </div>
+
+            <div class="px-8 py-10 flex-1 fade-transition flex flex-col justify-center" id="ui-desc-box">
+                <p id="ui-desc" class="text-gray-300 text-xl leading-loose tracking-wider">
+                    Aero is a 19-year-old fast and intelligent explorer living on Mars. He controls air, giving him
+                    extreme speed and sharp awareness. Aero is the strategist of the team.
+                </p>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        // Your exact data structure
+        const characters = [
+            {
+                id: 'aero',
+                name: 'AERO',
+                power: 'Divine AIR',
+                desc: 'Aero is a 19-year-old fast and intelligent explorer living on Mars. He controls air, giving him extreme speed and sharp awareness. Aero is the strategist of the team.',
+                role: 'The Assassin',
+                subRole: 'Strategist',
+                img: 'aero.png',
+                theme: '#14b8a6', // Teal
+                aura: 'power-air',
+                icon: 'ph-wind'
+            },
+            {
+                id: 'hydro',
+                name: 'HYDRO',
+                power: 'Divine Water',
+                desc: 'Hydro is a 20-year-old thoughtful and adaptive resident of Mars. He controls water and symbolizes intelligence and emotion. Hydro brings balance between logic and creativity.',
+                role: 'Leader',
+                subRole: 'Attacker',
+                img: 'hydro.png',
+                theme: '#3b82f6', // Blue
+                aura: 'power-water',
+                icon: 'ph-drop'
+            },
+            {
+                id: 'pyro',
+                name: 'PYRO',
+                power: 'Divine fire',
+                desc: 'Pyro is a 19-year-old fearless resident of Mars. He wields the power of fire and represents passion, courage, and destruction. Pyro is always the first to step into danger.',
+                role: 'Assassin',
+                subRole: 'Agility',
+                img: 'pyro.png',
+                theme: '#f97316', // Orange
+                aura: 'power-fire',
+                icon: 'ph-fire'
+            },
+            {
+                id: 'geo',
+                name: 'GEO',
+                power: 'Divine Geo-Force',
+                desc: 'Geo is a 20-year-old calm and balanced Martian leader. He controls earth and represents stability and defense. Geo keeps the team united in difficult times.',
+                role: 'Heavy',
+                subRole: 'Durability',
+                img: 'geo.png',
+                theme: '#eab308', // Yellow
+                aura: 'power-earth',
+                icon: 'ph-mountains'
+            },
+            {
+                id: 'lux',
+                name: 'LUX',
+                power: 'Divine Space',
+                desc: 'Lux is a 20-year-old powerful warrior from Mars who commands the energy of light. He symbolizes strength, protection, and hope. Lux stands as the shield of the group.',
+                role: 'Specialist',
+                subRole: 'Mystic',
+                img: 'lux.png',
+                theme: '#a855f7', // Purple
+                aura: 'power-space',
+                icon: 'ph-sparkle'
+            }
+        ];
+
+        let activeIndex = 0; // Starts with Aero (the first character)
+
+        // Initialize Navigation Tabs
+        const tabsContainer = document.getElementById('char-tabs');
+        characters.forEach((char, index) => {
+            const btn = document.createElement('button');
+            btn.className = `px-6 py-2 border border-white/10 text-xs font-bold tracking-widest uppercase transition-all ${index === activeIndex ? 'bg-white text-black' : 'bg-black/50 text-gray-400 hover:bg-white/10'}`;
+            btn.textContent = char.name;
+            btn.onclick = () => {
+                if (activeIndex !== index) changeCharacter(index);
+            };
+            tabsContainer.appendChild(btn);
+        });
+
+        function changeCharacter(index) {
+            activeIndex = index;
+            const char = characters[index];
+
+            // Update Tabs
+            Array.from(tabsContainer.children).forEach((btn, i) => {
+                btn.className = `px-6 py-2 border border-white/10 text-xs font-bold tracking-widest uppercase transition-all ${i === activeIndex ? 'bg-white text-black' : 'bg-black/50 text-gray-400 hover:bg-white/10'}`;
+            });
+
+            // Trigger Fade Animations
+            const uiElements = document.querySelectorAll('.fade-transition');
+            uiElements.forEach(el => el.classList.add('fade-out'));
+
+            setTimeout(() => {
+                // Update Left Side
+                document.getElementById('ui-name').textContent = char.name;
+                document.getElementById('ui-power').textContent = `Power: ${char.power}`;
+                document.getElementById('ui-power').style.borderColor = char.theme;
+
+                const imgEl = document.getElementById('ui-img');
+                imgEl.src = char.img;
+
+                const auraEl = document.getElementById('ui-aura');
+                auraEl.className = `aura ${char.aura}`;
+
+                // Update Right Panel Info
+                document.getElementById('ui-role').textContent = char.role;
+                document.getElementById('ui-subrole').textContent = char.subRole;
+                document.getElementById('ui-subrole').style.color = char.theme;
+                document.getElementById('ui-desc').textContent = char.desc;
+
+                // Update Highlight Box styling
+                const iconBox = document.getElementById('ui-icon-box');
+                iconBox.style.backgroundColor = char.theme;
+                iconBox.style.boxShadow = `0 0 20px ${char.theme}66`; // 66 is ~40% opacity in hex
+
+                const iconEl = document.getElementById('ui-icon');
+                iconEl.className = `ph-fill ${char.icon} text-3xl text-black diamond-content`;
+
+                // Update 3D Background Theme
+                update3DTheme(char.theme);
+
+                // Fade In
+                uiElements.forEach(el => el.classList.remove('fade-out'));
+            }, 300);
+        }
+
+        // --- Original 3D Background Logic ---
+        let scene, camera, renderer, particlesMesh, core, rings = [];
+        let mouseX = 0, mouseY = 0;
+
+        function init3D() {
+            scene = new THREE.Scene();
+            camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            const initialColor = new THREE.Color(characters[activeIndex].theme);
+
+            // Particles
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 2000;
+            const posArray = new Float32Array(particlesCount * 3);
+            for (let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 20;
+            }
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.005,
+                color: initialColor,
+                transparent: true,
+                opacity: 0.5,
+                blending: THREE.AdditiveBlending
+            });
+            particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            // Core
+            const coreGeom = new THREE.IcosahedronGeometry(2, 2);
+            const coreMat = new THREE.MeshBasicMaterial({
+                color: initialColor,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.2
+            });
+            core = new THREE.Mesh(coreGeom, coreMat);
+            scene.add(core);
+
+            // Rings
+            const ringCount = 3;
+            for (let i = 0; i < ringCount; i++) {
+                const ringGeom = new THREE.TorusGeometry(2.5 + (i * 0.5), 0.01, 16, 100);
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: initialColor,
+                    transparent: true,
+                    opacity: 0.3 - (i * 0.1)
+                });
+                const ring = new THREE.Mesh(ringGeom, ringMat);
+                ring.rotation.x = Math.random() * Math.PI;
+                ring.rotation.y = Math.random() * Math.PI;
+                rings.push(ring);
+                scene.add(ring);
+            }
+
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5);
+                mouseY = (e.clientY / window.innerHeight - 0.5);
+            });
+
+            window.addEventListener('resize', onWindowResize);
+            animate();
+        }
+
+        function update3DTheme(hexColor) {
+            if (!scene) return;
+            const targetColor = new THREE.Color(hexColor);
+            particlesMesh.material.color = targetColor;
+            core.material.color = targetColor;
+            rings.forEach(ring => ring.material.color = targetColor);
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            core.rotation.y += 0.002;
+            particlesMesh.rotation.y += 0.0005;
+            rings.forEach((ring, idx) => {
+                ring.rotation.z += 0.001 * (idx + 1);
+                ring.rotation.x += 0.0005 * (idx + 1);
+            });
+            camera.position.x += (mouseX * 2 - camera.position.x) * 0.05;
+            camera.position.y += (-mouseY * 2 - camera.position.y) * 0.05;
+            camera.lookAt(scene.position);
+            renderer.render(scene, camera);
+        }
+
+        window.onload = () => {
+            init3D();
+            changeCharacter(activeIndex); // Apply initial data payload properly
+        };
+    </script>
+</body>
+
+</html>

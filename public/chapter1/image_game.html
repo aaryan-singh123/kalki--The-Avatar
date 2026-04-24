@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Picture Puzzle Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body,
+        html {
+            height: 100%;
+            display: flex;
+            color: #fff;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle, #1a1a1a 0%, #000000 100%);
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        /* BACK BUTTON STYLE */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 10000;
+            transition: 0.3s;
+        }
+
+        .back-btn:hover {
+            background: #00e5ff;
+            color: #000;
+        }
+
+        .main {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 95%;
+            height: 95%;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #00e5ff;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #timer {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #ffcc00;
+            margin-bottom: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 5px 20px;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 204, 0, 0.3);
+        }
+
+        .container {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .jumbled,
+        .arranged,
+        .correct {
+            display: grid;
+            grid-template-columns: repeat(5, 78px);
+            grid-template-rows: repeat(4, 98px);
+            gap: 2px;
+            padding: 5px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border: 2px solid #444;
+        }
+
+        .arranged {
+            border: 2px solid #00e5ff;
+        }
+
+        .piece {
+            width: 78px;
+            height: 98px;
+            cursor: grab;
+            background-size: cover;
+            border-radius: 4px;
+            transition: transform 0.2s;
+        }
+
+        .empty-slot {
+            width: 78px;
+            height: 98px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px dashed #666;
+            border-radius: 4px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: linear-gradient(145deg, #1a1a1a, #2a2a2a);
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            border: 2px solid #00e5ff;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #007bff, #00c6ff);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .correct {
+            transform: scale(0.8);
+            opacity: 0.7;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="back-btn" onclick="goBack()">← BACK</button>
+    <audio id="gameAudio" loop>
+        <source src="game_bgm.mpeg" type="audio/mpeg">
+    </audio>
+    <div class="modal-overlay" id="start-modal">
+        <div class="modal-content">
+            <h2>Image Restoration</h2>
+            <p>The image data has been corrupted. <br>Drag the pieces to restore the original file.</p><button
+                class="btn" onclick="startGame()">Start Game</button>
+        </div>
+    </div>
+    <div class="modal-overlay hidden" id="end-modal">
+        <div class="modal-content">
+            <h2 id="end-title">Game Over</h2>
+            <p id="end-message"></p><button class="btn" id="end-btn" onclick="handleEndAction()">Next</button>
+        </div>
+    </div>
+    <div class="main">
+        <h1>Picture Puzzle Game</h1>
+        <p id="timer">Time Left: 120s</p>
+        <div class="container">
+            <div class="section-wrapper"><span class="section-label">Pieces</span>
+                <div class="jumbled" id="jumbled-container"></div>
+            </div>
+            <div class="section-wrapper"><span class="section-label" style="color: #00e5ff;">Drop Zone</span>
+                <div class="arranged" id="arranged-container"></div>
+            </div>
+            <div class="section-wrapper"><span class="section-label">Target</span>
+                <div class="correct" id="correct-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function goBack() { window.parent.postMessage("GO_BACK", "*"); }
+        let timeLeft = 120;
+        let timer;
+        const bgm = document.getElementById('gameAudio');
+        bgm.volume = 0.4;
+        function getImagePath(index) { const row = Math.floor(index / 5) + 1; const col = (index % 5) + 1; return `row-${row}-column-${col}.png`; }
+        const correctOrder = Array.from({ length: 20 }, (_, i) => i);
+        const shuffledOrder = [...correctOrder].sort(() => Math.random() - 0.5);
+        const jumbledContainer = document.getElementById('jumbled-container');
+        const arrangedContainer = document.getElementById('arranged-container');
+        const correctContainer = document.getElementById('correct-container');
+        correctOrder.forEach((index) => { const piece = document.createElement('div'); piece.classList.add('piece'); piece.style.backgroundImage = `url('${getImagePath(index)}')`; correctContainer.appendChild(piece); });
+        shuffledOrder.forEach((index) => { const piece = document.createElement('div'); piece.classList.add('piece'); piece.style.backgroundImage = `url('${getImagePath(index)}')`; piece.draggable = true; piece.dataset.index = index; piece.addEventListener('dragstart', (e) => { e.dataTransfer.setData('text/plain', e.target.dataset.index); }); jumbledContainer.appendChild(piece); });
+        for (let i = 0; i < 20; i++) {
+            const slot = document.createElement('div'); slot.classList.add('empty-slot'); slot.addEventListener('dragover', (e) => e.preventDefault());
+            slot.addEventListener('drop', (e) => { e.preventDefault(); const draggedIndex = e.dataTransfer.getData('text/plain'); const draggedPiece = document.querySelector(`.piece[data-index='${draggedIndex}']`); if (slot.children.length === 0) slot.appendChild(draggedPiece); checkWin(); });
+            arrangedContainer.appendChild(slot);
+        }
+        function startGame() { document.getElementById('start-modal').classList.add('hidden'); bgm.play().catch(e => console.log(e)); startTimer(); }
+        function startTimer() { timer = setInterval(() => { timeLeft--; document.getElementById('timer').textContent = `Time Left: ${timeLeft}s`; if (timeLeft <= 0) { clearInterval(timer); showEndModal(false); } }, 1000); }
+        function checkWin() {
+            const currentOrder = Array.from(arrangedContainer.children).map((slot) => slot.firstChild ? parseInt(slot.firstChild.dataset.index) : null);
+            if (JSON.stringify(currentOrder) === JSON.stringify(correctOrder)) { clearInterval(timer); showEndModal(true); }
+        }
+        function showEndModal(isWin) {
+            bgm.pause();
+            const modal = document.getElementById('end-modal');
+            modal.classList.remove('hidden');
+            document.getElementById('end-title').textContent = isWin ? "SUCCESS" : "FAILURE";
+            document.getElementById('end-btn').textContent = isWin ? "Continue Story" : "Try Again";
+        }
+        function handleEndAction() { if (document.getElementById('end-btn').textContent === "Continue Story") { window.parent.postMessage("GAME_COMPLETED", "*"); } else { location.reload(); } }
+    </script>
+</body>
+
+</html>

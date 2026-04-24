@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temple of Water</title>
+    <style>
+        :root {
+            --water-color: #00e5ff;
+            --water-glow: rgba(0, 229, 255, 0.4);
+            --bg-dark: #0a0e14;
+            --panel-bg: rgba(20, 30, 45, 0.9);
+            --accent: #00e5ff;
+            --danger: #ff4757;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background-image: radial-gradient(circle at center, #1a2639 0%, #0a0e14 100%);
+        }
+
+        /* BACK BUTTON STYLE */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: rgba(10, 14, 20, 0.85);
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            border-radius: 8px;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10000;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 10px var(--water-glow);
+            backdrop-filter: blur(5px);
+        }
+
+        .back-btn:hover {
+            background: var(--accent);
+            color: var(--bg-dark);
+            box-shadow: 0 0 20px var(--accent);
+        }
+
+        #timer-container {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            font-size: 2.2rem;
+            font-family: 'Courier New', Courier, monospace;
+            color: var(--accent);
+            text-shadow: 0 0 15px var(--water-glow);
+            background: var(--panel-bg);
+            padding: 10px 25px;
+            border-radius: 12px;
+            border: 2px solid var(--accent);
+            z-index: 50;
+        }
+
+        .timer-low {
+            color: var(--danger) !important;
+            border-color: var(--danger);
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            z-index: 10;
+        }
+
+        .target-card {
+            background: var(--panel-bg);
+            padding: 15px 40px;
+            border-radius: 50px;
+            border: 2px solid var(--accent);
+            box-shadow: 0 0 20px var(--water-glow);
+            font-size: 1.2rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .game-area {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .jug-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 160px;
+        }
+
+        .glass-jug {
+            position: relative;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0 0 30px 30px;
+            overflow: hidden;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: flex-end;
+            transition: height 0.5s ease;
+        }
+
+        .water-fill {
+            width: 100%;
+            height: 0%;
+            background: linear-gradient(180deg, #00fbff 0%, #0076ad 100%);
+            box-shadow: 0 0 30px var(--water-glow);
+            transition: height 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+        }
+
+        .label {
+            margin-top: 15px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-align: center;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--accent);
+            color: white;
+            padding: 5px 12px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 0.75rem;
+        }
+
+        .pour-btn {
+            background: var(--accent);
+            color: black;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 8px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal-card {
+            background: var(--panel-bg);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid var(--accent);
+            text-align: center;
+            max-width: 450px;
+        }
+
+        .start-btn {
+            padding: 15px 40px;
+            background: var(--accent);
+            color: black;
+            border: none;
+            border-radius: 30px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="back-btn" onclick="goBack()">← BACK</button>
+
+    <audio id="gameAudio" loop>
+        <source src="game_bgm.mpeg" type="audio/mpeg">
+    </audio>
+    <div id="timer-container">02:00</div>
+
+    <div id="intro-overlay" class="overlay">
+        <div class="modal-card">
+            <h2> Fill the chamber with sufficient water </h2>
+            <ul style="text-align: left; margin: 20px 0;">
+                <li><strong>Objective:</strong> Fill the <strong>Right Chamber (II)</strong> with exactly <span
+                        id="instr-target">?</span>L.</li>
+                <li><strong>Time Limit:</strong> 120 Seconds.</li>
+            </ul>
+            <button class="start-btn" onclick="startGame()">Start Game</button>
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="target-card">Target: <span id="target-val">?</span>L in Right Chamber</div>
+    </div>
+
+    <div class="game-area">
+        <div class="jug-container">
+            <div id="j1-glass" class="glass-jug">
+                <div id="j1-water" class="water-fill"></div>
+            </div>
+            <div class="label">Chamber I<br><span id="j1-amt">0</span> / <span id="j1-max">3</span>L</div>
+            <div class="btn-group">
+                <button class="action-btn" onclick="fill(1)">Fill</button>
+                <button class="action-btn" onclick="empty(1)">Empty</button>
+            </div>
+        </div>
+
+        <div class="transfer-panel">
+            <button class="pour-btn" onclick="transfer(1, 2)">POUR 1 ➔ 2</button>
+            <button class="pour-btn" onclick="transfer(2, 1)">POUR 1 ❮━ 2</button>
+        </div>
+
+        <div class="jug-container">
+            <div id="j2-glass" class="glass-jug">
+                <div id="j2-water" class="water-fill"></div>
+            </div>
+            <div class="label">Chamber II<br><span id="j2-amt">0</span> / <span id="j2-max">5</span>L</div>
+            <div class="btn-group">
+                <button class="action-btn" onclick="fill(2)">Fill</button>
+                <button class="action-btn" onclick="empty(2)">Empty</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="win-overlay" class="overlay" style="display: none;">
+        <div class="modal-card">
+            <h1 style="color: var(--accent);">SUCCESS</h1>
+            <p>Door is opening</p>
+            <button class="start-btn" onclick="handleWin()">Continue</button>
+        </div>
+    </div>
+
+    <div id="lose-overlay" class="overlay" style="display: none;">
+        <div class="modal-card" style="border-color: var(--danger);">
+            <h1 style="color: var(--danger);">FAILURE</h1>
+            <p>Time expired.</p>
+            <button class="start-btn" onclick="location.reload()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            window.parent.postMessage("GO_BACK", "*");
+        }
+
+        const levelPool = [
+            { j1: 3, j2: 8, target: 4 },
+            { j1: 5, j2: 9, target: 7 },
+            { j1: 4, j2: 9, target: 6 },
+            { j1: 3, j2: 7, target: 5 }
+        ];
+
+        let jug1 = { current: 0, max: 0 };
+        let jug2 = { current: 0, max: 0 };
+        let target = 0;
+        let timeLeft = 120; // Matches your Puzzle Game config
+        let timerInterval;
+        let gameStarted = false;
+
+        // --- AUDIO CONFIG ---
+        const bgm = document.getElementById('gameAudio');
+        bgm.volume = 0.4;
+
+        function init() {
+            const level = levelPool[Math.floor(Math.random() * levelPool.length)];
+            jug1.max = level.j1; jug2.max = level.j2; target = level.target;
+            document.getElementById('j1-max').innerText = jug1.max;
+            document.getElementById('j2-max').innerText = jug2.max;
+            document.getElementById('target-val').innerText = target;
+            document.getElementById('instr-target').innerText = target;
+            document.getElementById('j1-glass').style.height = (jug1.max * 35) + "px";
+            document.getElementById('j2-glass').style.height = (jug2.max * 35) + "px";
+            updateUI();
+        }
+
+        function startGame() {
+            document.getElementById('intro-overlay').style.display = 'none';
+            gameStarted = true;
+
+            // --- AUDIO START ---
+            bgm.currentTime = 0;
+            bgm.play().catch(e => console.log("Audio play blocked:", e));
+
+            startTimer();
+        }
+
+        function startTimer() {
+            const timerEl = document.getElementById('timer-container');
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                let mins = Math.floor(timeLeft / 60);
+                let secs = timeLeft % 60;
+                timerEl.innerText = `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+                if (timeLeft <= 10) {
+                    timerEl.classList.add('timer-low');
+                }
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    showEndState(false);
+                }
+            }, 1000);
+        }
+
+        function updateUI() {
+            document.getElementById('j1-amt').innerText = jug1.current;
+            document.getElementById('j2-amt').innerText = jug2.current;
+            document.getElementById('j1-water').style.height = (jug1.current / jug1.max * 100) + "%";
+            document.getElementById('j2-water').style.height = (jug2.current / jug2.max * 100) + "%";
+
+            if (jug2.current === target) {
+                clearInterval(timerInterval);
+                showEndState(true);
+            }
+        }
+
+        function showEndState(isWin) {
+            // --- AUDIO PAUSE ---
+            bgm.pause();
+
+            if (isWin) {
+                document.getElementById('win-overlay').style.display = 'flex';
+            } else {
+                document.getElementById('lose-overlay').style.display = 'flex';
+            }
+        }
+
+        function handleWin() {
+            window.parent.postMessage("GAME_COMPLETED", "*");
+        }
+
+        function fill(id) { if (id === 1) jug1.current = jug1.max; else jug2.current = jug2.max; updateUI(); }
+        function empty(id) { if (id === 1) jug1.current = 0; else jug2.current = 0; updateUI(); }
+        function transfer(fromId, toId) {
+            let from = fromId === 1 ? jug1 : jug2;
+            let to = fromId === 1 ? jug2 : jug1;
+            let amt = Math.min(from.current, to.max - to.current);
+            from.current -= amt; to.current += amt; updateUI();
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

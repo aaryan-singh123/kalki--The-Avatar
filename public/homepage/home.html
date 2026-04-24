@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> HOME: KALKI THE AVATAR</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      overflow: hidden;
+      flex-direction: column;
+      background-color: #000;
+      opacity: 0;
+      animation: fadeInPage 1s ease-in-out forwards;
+    }
+
+    @keyframes fadeInPage {
+      0% {
+        opacity: 0;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    #bg-video {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      z-index: -1;
+    }
+
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 65px;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.9), rgba(20, 20, 20, 0.9));
+      border-bottom: 2px solid orange;
+      box-shadow: 0 0 15px orange;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 25px;
+      z-index: 1000;
+    }
+
+    .navbar-section {
+      flex: 1;
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar-left {
+      justify-content: flex-start;
+    }
+
+    .navbar-center {
+      justify-content: center;
+    }
+
+    .navbar-right {
+      justify-content: flex-end;
+    }
+
+    .navbar-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 22px;
+      color: orange;
+      text-shadow: 0 0 12px #ffae42, 0 0 20px orange;
+      letter-spacing: 2px;
+    }
+
+    .auth-btn {
+      background: linear-gradient(90deg, #ff6600, #ffa500);
+      color: #fff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+      box-shadow: 0 0 10px #ff8c00;
+      font-family: 'Orbitron', sans-serif;
+    }
+
+    .auth-btn:hover {
+      background: linear-gradient(90deg, #ffa500, #ff6600);
+      box-shadow: 0 0 20px orange;
+      transform: scale(1.05);
+    }
+
+    .btn-logout {
+      background: linear-gradient(90deg, #e60000, #ff4d4d);
+      box-shadow: 0 0 10px #ff4d4d;
+    }
+
+    .menu {
+      position: relative;
+    }
+
+    .menu-btn {
+      background: none;
+      border: none;
+      font-size: 30px;
+      color: orange;
+      cursor: pointer;
+      text-shadow: 0 0 10px orange;
+      transition: 0.3s;
+    }
+
+    .dropdown {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: rgba(0, 0, 0, 0.95);
+      border: 2px solid orange;
+      border-radius: 10px;
+      display: none;
+      flex-direction: column;
+      min-width: 180px;
+      box-shadow: 0 0 20px rgba(255, 165, 0, 0.6);
+      overflow: hidden;
+    }
+
+    .dropdown a {
+      padding: 12px 18px;
+      text-decoration: none;
+      color: #fff;
+      background: rgba(255, 140, 0, 0.1);
+      font-family: 'Orbitron', sans-serif;
+      transition: 0.3s;
+      border-bottom: 1px solid rgba(255, 165, 0, 0.2);
+    }
+
+    .dropdown a:hover {
+      background: orange;
+      color: #000;
+    }
+
+    .menu.show .dropdown {
+      display: flex;
+    }
+
+    .swiper {
+      width: 95%;
+      max-width: 1100px;
+      padding-top: 90px;
+      padding-bottom: 50px;
+      z-index: 1;
+    }
+
+    .swiper-slide {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      width: 300px;
+      height: 350px;
+      background-size: cover;
+      background-position: center;
+      border-radius: 25px;
+      transition: all 0.4s ease;
+      cursor: pointer;
+      opacity: 0.4;
+      transform: scale(0.7);
+      border: 3px solid rgba(255, 165, 0, 0.4);
+      position: relative;
+    }
+
+    .swiper-slide-active {
+      transform: scale(1.25) rotateY(15deg);
+      opacity: 1;
+      border: 3px solid orange;
+    }
+
+    .level-label {
+      color: #fff;
+      font-size: 27px;
+      font-weight: bold;
+      text-shadow: 0px 0px 15px rgba(0, 0, 0, 0.9);
+      letter-spacing: 1.5px;
+      margin-bottom: 20px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 5px 15px;
+      border-radius: 12px;
+      z-index: 2;
+    }
+
+    .swiper-slide.locked {
+      filter: grayscale(100%) brightness(0.3);
+      cursor: not-allowed;
+      border-color: #444;
+    }
+
+    .lock-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 80px;
+      color: rgba(255, 255, 255, 0.6);
+      z-index: 5;
+    }
+  </style>
+</head>
+
+<body>
+  <video autoplay muted loop playsinline preload="auto" id="bg-video">
+    <source src="bg.mp4" type="video/mp4">
+  </video>
+
+  <div class="navbar">
+    <div class="navbar-section navbar-left">
+      <button id="authBtn" class="auth-btn" onclick="handleAuth()">Login</button>
+    </div>
+    <div class="navbar-section navbar-center">
+      <div class="navbar-title">Welcome, <span id="usernameDisplay">Guest</span></div>
+    </div>
+    <div class="navbar-section navbar-right">
+      <div class="menu" id="menu">
+        <button class="menu-btn" onclick="toggleMenu()">&#8942;</button>
+        <div class="dropdown">
+          <a href="../about/about_character.html">About Character</a>
+          <a href="../about/about_game.html">About Game</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="swiper mySwiper">
+    <div class="swiper-wrapper">
+      <div class="swiper-slide" data-level="1" style="background-image: url('level1.jpg');">
+        <div class="level-label">Chapter 1</div>
+      </div>
+      <div class="swiper-slide" data-level="2" style="background-image: url('level2.jpeg');">
+        <div class="level-label">Chapter 2</div>
+      </div>
+      <div class="swiper-slide" data-level="3" style="background-image: url('level3.jpeg');">
+        <div class="level-label">Chapter 3</div>
+      </div>
+      <div class="swiper-slide" data-level="4" style="background-image: url('level4.jpeg');">
+        <div class="level-label">Chapter 4</div>
+      </div>
+      <div class="swiper-slide" data-level="5" style="background-image: url('level5.jpeg');">
+        <div class="level-label">Chapter 5</div>
+      </div>
+      <div class="swiper-slide" data-level="6" style="background-image: url('level6.jpeg');">
+        <div class="level-label">Chapter 6</div>
+      </div>
+    </div>
+    <div class="swiper-pagination"></div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+  <script>
+    //Retrieve session data from localStorage
+    const token = localStorage.getItem('token');
+    const storedUser = localStorage.getItem('username') || "Guest";
+    const storedLevel = parseInt(localStorage.getItem('unlockedLevel')) || 1;
+
+    document.getElementById('usernameDisplay').innerText = storedUser;
+    const authBtn = document.getElementById('authBtn');
+
+    //Update UI based on auth state
+    if (token) {
+      authBtn.innerText = "Logout";
+      authBtn.classList.add('btn-logout');
+    } else {
+      authBtn.innerText = "Login";
+    }
+
+    var swiper = new Swiper(".mySwiper", {
+      effect: "coverflow",
+      grabCursor: true,
+      centeredSlides: true,
+      slidesPerView: "auto",
+      coverflowEffect: { rotate: 0, stretch: 0, depth: 200, modifier: 3, slideShadows: false },
+      speed: 600,
+      pagination: { el: ".swiper-pagination", clickable: true },
+      keyboard: {
+        enabled: true, // This enables the arrow keys!
+      }
+    });
+
+    const allSlides = document.querySelectorAll('.swiper-slide');
+
+    allSlides.forEach((slide) => {
+      const level = parseInt(slide.getAttribute('data-level'));
+
+      //Dynamically lock levels based on MongoDB data
+      if (level > storedLevel) {
+        slide.classList.add('locked');
+        const lockIcon = document.createElement('div');
+        lockIcon.className = 'lock-overlay';
+        lockIcon.innerHTML = '<i class="fas fa-lock"></i>';
+        slide.appendChild(lockIcon);
+      }
+
+      slide.addEventListener('click', () => {
+        openLevel(level);
+      });
+    });
+
+    function openLevel(level) {
+      if (level > storedLevel) {
+        if (!token) {
+          alert("This chapter is locked!");
+        } else {
+          alert("You must complete the previous chapter to unlock this one!");
+        }
+        return;
+      }
+
+      // Redirect to specific chapter folder structure
+      window.location.href = `../chapter${level}/story${level}.html`;
+    }
+
+    function handleAuth() {
+      if (token) {
+        //Clear MongoDB session keys
+        localStorage.removeItem('token');
+        localStorage.removeItem('unlockedLevel');
+        localStorage.removeItem('username');
+        window.location.reload();
+      } else {
+        window.location.href = "../registration_login/login.html";
+      }
+    }
+
+    function toggleMenu() {
+      document.getElementById("menu").classList.toggle("show");
+    }
+
+    window.onclick = function (event) {
+      if (!event.target.matches('.menu-btn')) {
+        let menu = document.getElementById("menu");
+        if (menu.classList.contains('show')) {
+          menu.classList.remove('show');
+        }
+      }
+    }
+  </script>
+</body>
+
+</html>

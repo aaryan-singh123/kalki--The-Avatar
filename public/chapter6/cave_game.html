@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Lost in the Depths: The Reunion</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <style>
+        /* --- THEME VARIABLES (CAVE THEME) --- */
+        :root {
+            --wall-color: #37474f;
+            /* Dark Slate Stone */
+            --wall-shadow: #102027;
+            --moss-color: #00e5ff;
+            /* Bioluminescent Blue */
+            --joystick-bg: #263238;
+            --joystick-border: #546e7a;
+            --joystick-head-color: #78909c;
+            --ball-color: #e0f7fa;
+            /* Character Spirits */
+            --ball-glow: #00bcd4;
+            --end-color: #7c4dff;
+            /* Deep Magic Purple */
+            --fail-color: #d32f2f;
+            --text-color: #eceff1;
+            --gold-coin: #84ffff;
+            /* Cyan Gems */
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: "Courier New", Courier, monospace;
+            background-color: #050505;
+            color: var(--text-color);
+            user-select: none;
+        }
+
+        /* BACK BUTTON STYLE */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: rgba(38, 50, 56, 0.85);
+            color: var(--moss-color);
+            border: 2px solid var(--moss-color);
+            border-radius: 5px;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10000;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 0 10px rgba(0, 229, 255, 0.3);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .back-btn:hover {
+            background: var(--moss-color);
+            color: #050505;
+            box-shadow: 0 0 20px var(--moss-color);
+            transform: scale(1.05);
+        }
+
+        /* Background - Deep Cave */
+        #bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(circle at center, #102027 0%, #000000 100%);
+            background-image:
+                radial-gradient(circle at 10% 10%, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                radial-gradient(circle at 90% 80%, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 100px 100px;
+        }
+
+        #center {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            width: 100vw;
+            position: fixed;
+            top: 0;
+            left: 0;
+        }
+
+        /* Game Board - Stone Slab */
+        #game {
+            display: grid;
+            grid-template-columns: auto 150px;
+            grid-template-rows: auto 1fr auto;
+            gap: 30px;
+            perspective: 800px;
+            padding: 40px;
+            background-color: #212121;
+            background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjQiPgo8cmVjdCB3aWR0aD0iNCIgaGVpZ2h0PSI0IiBmaWxsPSIjMjYzMjM4Ii8+CjxyZWN0IHdpZHRoPSIxIiBoZWlnaHQ9IjEiIGZpbGw9IiMxMDIwMjciLz4KPC9zdmc+');
+            border-radius: 10px;
+            box-shadow: inset 0 0 50px #000, 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 0 10px #102027;
+            border: 2px solid #546e7a;
+            transition: transform 0.1s;
+        }
+
+        .shake-effect {
+            animation: templeShake 0.5s cubic-bezier(.36, .07, .19, .97) both infinite;
+        }
+
+        @keyframes templeShake {
+
+            10%,
+            90% {
+                transform: translate3d(-2px, 0, 0) rotate(0deg);
+            }
+
+            20%,
+            80% {
+                transform: translate3d(4px, 0, 0) rotate(1deg);
+            }
+
+            30%,
+            50%,
+            70% {
+                transform: translate3d(-6px, 0, 0) rotate(-1deg);
+            }
+
+            40%,
+            60% {
+                transform: translate3d(6px, 0, 0) rotate(0deg);
+            }
+        }
+
+        #timer-display {
+            grid-row: 1;
+            grid-column: 1 / -1;
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: 900;
+            color: var(--ball-color);
+            text-shadow: 0 0 10px var(--ball-glow);
+            font-family: Impact, sans-serif;
+            letter-spacing: 2px;
+            visibility: hidden;
+        }
+
+        #timer-display.running {
+            visibility: visible;
+        }
+
+        #maze {
+            position: relative;
+            grid-row: 2 / -1;
+            grid-column: 1;
+            width: 350px;
+            height: 315px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #1a1a1a;
+            box-shadow: inset 0 0 50px #000;
+            border-radius: 4px;
+            border: 1px solid #333;
+        }
+
+        #end {
+            width: 65px;
+            height: 65px;
+            border: 4px dashed var(--end-color);
+            border-radius: 50%;
+            box-shadow: 0 0 25px var(--end-color), inset 0 0 15px var(--end-color);
+            background: rgba(124, 77, 255, 0.15);
+            position: relative;
+            z-index: 1;
+        }
+
+        #idol {
+            position: absolute;
+            font-size: 60px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            opacity: 0;
+            z-index: 20;
+            filter: drop-shadow(0 0 20px cyan);
+            transition: all 1s ease-out;
+        }
+
+        #idol.rise {
+            opacity: 1;
+            transform: translate(-50%, -150%) scale(2.0);
+        }
+
+        #joystick {
+            position: relative;
+            background: radial-gradient(circle, #37474f 0%, #102027 100%);
+            border: 4px solid var(--joystick-border);
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 30px 25px;
+            grid-row: 2;
+            grid-column: 2;
+            align-self: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        #joystick-head {
+            position: relative;
+            background: radial-gradient(circle at 30% 30%, #cfd8dc, #546e7a);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: grab;
+            box-shadow: inset 2px 2px 5px rgba(255, 255, 255, 0.3), 0 5px 15px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+        }
+
+        .joystick-indicator {
+            position: absolute;
+            color: rgba(0, 229, 255, 0.2);
+            font-size: 24px;
+            font-weight: 900;
+            pointer-events: none;
+            text-shadow: 0 0 5px rgba(0, 229, 255, 0.2);
+        }
+
+        .indicator-up {
+            top: 5px;
+        }
+
+        .indicator-down {
+            bottom: 5px;
+        }
+
+        .indicator-left {
+            left: 8px;
+        }
+
+        .indicator-right {
+            right: 8px;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: #263238;
+            padding: 40px;
+            border-radius: 5px;
+            text-align: center;
+            max-width: 400px;
+            border: 2px solid #546e7a;
+            box-shadow: 0 0 50px rgba(0, 229, 255, 0.1);
+            color: #eceff1;
+            position: relative;
+        }
+
+        .modal-content::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            width: 100px;
+            height: 30px;
+            background: var(--moss-color);
+            border-radius: 50%;
+            opacity: 0.6;
+            filter: blur(8px);
+        }
+
+        .modal-content h2 {
+            margin-top: 0;
+            color: var(--moss-color);
+            font-size: 2.2em;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.4);
+        }
+
+        .btn {
+            background: linear-gradient(to bottom, #00acc1, #006064);
+            color: #e0f7fa;
+            border: 1px solid #84ffff;
+            padding: 12px 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 5px 0 #004d40;
+            transition: transform 0.1s;
+            text-transform: uppercase;
+            display: inline-block;
+            text-decoration: none;
+        }
+
+        .btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 0 0 #004d40;
+        }
+
+        .btn-fail {
+            background: linear-gradient(to bottom, #ef5350, #b71c1c);
+            color: white;
+            border-color: #ffcdd2;
+            box-shadow: 0 5px 0 #880e4f;
+        }
+
+        /* Assets */
+        .ball {
+            position: absolute;
+            margin-top: -5px;
+            margin-left: -5px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff, var(--ball-color));
+            width: 12px;
+            height: 12px;
+            box-shadow: 0 0 8px var(--ball-glow), 0 0 15px var(--ball-glow);
+        }
+
+        .wall {
+            position: absolute;
+            background-color: var(--wall-color);
+            transform-origin: top center;
+            margin-left: -5px;
+            box-shadow: 2px 2px 10px #000;
+            border-radius: 2px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .coin {
+            position: fixed;
+            top: -50px;
+            width: 20px;
+            height: 20px;
+            background: var(--gold-coin);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--gold-coin);
+            z-index: 2000;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(360deg);
+            }
+        }
+
+        #help-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: #263238;
+            border: 2px solid #546e7a;
+            border-radius: 5px;
+            color: #84ffff;
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 500;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+
+<body>
+    <button class="back-btn" onclick="goBack()">← BACK</button>
+
+    <audio id="game-bgm" loop>
+        <source src="game_bgm.mpeg" type="audio/mpeg">
+    </audio>
+
+    <div id="bg-layer"></div>
+    <div id="help-btn" onclick="showHelp()">?</div>
+
+    <div id="center">
+        <div id="game">
+            <div id="timer-display">01:00</div>
+            <div id="maze">
+                <div id="idol">🤝</div>
+                <div id="end"></div>
+            </div>
+            <div id="joystick">
+                <div class="joystick-indicator indicator-up">▲</div>
+                <div class="joystick-indicator indicator-down">▼</div>
+                <div class="joystick-indicator indicator-left">◀</div>
+                <div class="joystick-indicator indicator-right">▶</div>
+                <div id="joystick-head"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-start" class="modal-overlay active">
+        <div class="modal-content">
+            <h2>Separated in Dark</h2>
+            <p><strong>4 adventurers</strong> are lost in the cave.</p>
+            <p>Bring them all <strong>together</strong> at the center portal to escape!</p>
+            <p>Cave collapses in <strong>60 seconds</strong>.</p>
+            <button class="btn" onclick="startGame()">Begin Rescue</button>
+        </div>
+    </div>
+
+    <div id="modal-win" class="modal-overlay">
+        <div class="modal-content">
+            <h2 style="color: var(--gold-coin)">REUNITED!</h2>
+            <p>The group escaped together.</p>
+            <p>Time Remaining: <span id="win-time-display" class="win-time">--:--</span></p>
+            <button class="btn" onclick="notifyParentAndClose()">Continue Journey</button>
+        </div>
+    </div>
+
+    <div id="modal-fail" class="modal-overlay">
+        <div class="modal-content">
+            <h2 style="color: var(--fail-color)">LEFT BEHIND</h2>
+            <p>You failed to reunite the group in time.</p>
+            <button class="btn btn-fail" onclick="resetAndRestart()">Try Again</button>
+        </div>
+    </div>
+
+    <div id="modal-help" class="modal-overlay">
+        <div class="modal-content">
+            <h2>Rescue Plan</h2>
+            <p>1. Drag the Joystick to tilt the cave floor.</p>
+            <p>2. Guide the 4 characters through the maze.</p>
+            <p>3. They must ALL reach the Portal together.</p>
+            <button class="btn" onclick="closeHelp()">Resume</button>
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            window.parent.postMessage("GO_BACK", "*");
+        }
+
+        // --- AUDIO CONTROLLER ---
+        const bgm = document.getElementById("game-bgm");
+        bgm.volume = 0.5; // Set volume to 50%
+
+        function playBgm() {
+            bgm.play().catch(e => console.log("Audio autoplay prevented. User interaction required."));
+        }
+
+        function pauseBgm() {
+            bgm.pause();
+        }
+
+        function stopBgm() {
+            bgm.pause();
+            bgm.currentTime = 0;
+        }
+
+        // --- COMMUNICATION WITH STORY6 ---
+        function notifyParentAndClose() {
+            stopBgm(); // Stop audio when moving to next scene
+            window.parent.postMessage("GAME_COMPLETED", "*");
+        }
+
+        // --- TIMER (60s) ---
+        const MAX_GAME_TIME = 60;
+        let timeRemaining = MAX_GAME_TIME;
+        let timerInterval;
+
+        const timerDisplay = document.getElementById("timer-display");
+        const winTimeDisplay = document.getElementById("win-time-display");
+        const gameContainer = document.getElementById("game");
+        const idol = document.getElementById("idol");
+        const mazeElement = document.getElementById("maze");
+        const joystickHeadElement = document.getElementById("joystick-head");
+
+        const formatTime = (seconds) => {
+            const min = Math.floor(seconds / 60);
+            const sec = seconds % 60;
+            return `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+        };
+
+        const updateTimerDisplay = () => {
+            timerDisplay.textContent = formatTime(timeRemaining);
+            if (timeRemaining <= 10) {
+                timerDisplay.style.color = "var(--fail-color)";
+            } else {
+                timerDisplay.style.color = "var(--ball-color)";
+            }
+        };
+
+        const startTimer = () => {
+            timerDisplay.classList.add("running");
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                updateTimerDisplay();
+                if (timeRemaining <= 0) {
+                    stopTimer();
+                    gameOver();
+                }
+            }, 1000);
+        };
+
+        const stopTimer = () => {
+            clearInterval(timerInterval);
+            timerDisplay.classList.remove("running");
+        };
+
+        // Effects
+        function triggerWinEffects() {
+            gameContainer.classList.add("shake-effect");
+            idol.classList.add("rise");
+            for (let i = 0; i < 30; i++) createCoin();
+        }
+
+        function createCoin() {
+            const coin = document.createElement("div");
+            coin.classList.add("coin");
+            coin.style.left = Math.random() * 100 + "vw";
+            coin.style.animationDuration = (Math.random() * 2 + 1) + "s";
+            document.body.appendChild(coin);
+            setTimeout(() => { coin.remove(); }, 3000);
+        }
+
+        function resetEffects() {
+            gameContainer.classList.remove("shake-effect");
+            idol.classList.remove("rise");
+            document.querySelectorAll('.coin').forEach(c => c.remove());
+        }
+
+        // Physics Helpers
+        Math.minmax = (value, limit) => Math.max(Math.min(value, limit), -limit);
+        const distance2D = (p1, p2) => Math.sqrt((p2.x - p1.x) ** 2 + (p2.y - p1.y) ** 2);
+        const getAngle = (p1, p2) => {
+            let angle = Math.atan((p2.y - p1.y) / (p2.x - p1.x));
+            if (p2.x - p1.x < 0) angle += Math.PI;
+            return angle;
+        };
+
+        const closestItCanBe = (cap, ball) => {
+            let angle = getAngle(cap, ball);
+            const deltaX = Math.cos(angle) * (wallW / 2 + ballSize / 2);
+            const deltaY = Math.sin(angle) * (wallW / 2 + ballSize / 2);
+            return { x: cap.x + deltaX, y: cap.y + deltaY };
+        };
+
+        const rollAroundCap = (cap, ball) => {
+            let impactAngle = getAngle(ball, cap);
+            let heading = getAngle({ x: 0, y: 0 }, { x: ball.velocityX, y: ball.velocityY });
+            let impactHeadingAngle = impactAngle - heading;
+            const velocityMagnitude = distance2D({ x: 0, y: 0 }, { x: ball.velocityX, y: ball.velocityY });
+            const velocityMagnitudeDiagonalToTheImpact = Math.sin(impactHeadingAngle) * velocityMagnitude;
+            const closestDistance = wallW / 2 + ballSize / 2;
+            const rotationAngle = Math.atan(velocityMagnitudeDiagonalToTheImpact / closestDistance);
+            const deltaFromCap = {
+                x: Math.cos(impactAngle + Math.PI - rotationAngle) * closestDistance,
+                y: Math.sin(impactAngle + Math.PI - rotationAngle) * closestDistance
+            };
+            const x = ball.x;
+            const y = ball.y;
+            const velocityX = ball.x - (cap.x + deltaFromCap.x);
+            const velocityY = ball.y - (cap.y + deltaFromCap.y);
+            return { x, y, velocityX, velocityY, nextX: x + velocityX, nextY: y + velocityY };
+        };
+
+        const slow = (number, difference) => {
+            if (Math.abs(number) <= difference) return 0;
+            if (number > difference) return number - difference;
+            return number + difference;
+        };
+
+        // Game Variables
+        let previousTimestamp;
+        let gameInProgress = false;
+        let mouseStartX, mouseStartY;
+        let accelerationX, accelerationY;
+        let frictionX, frictionY;
+        let isGamePaused = true;
+
+        const pathW = 25;
+        const wallW = 10;
+        const ballSize = 10;
+
+        let balls = [];
+        let ballElements = [];
+
+        // --- WALLS: Center removed to allow easy exit ---
+        const walls = [
+            { column: 0, row: 0, horizontal: true, length: 10 },
+            { column: 0, row: 0, horizontal: false, length: 9 },
+            { column: 0, row: 9, horizontal: true, length: 10 },
+            { column: 10, row: 0, horizontal: false, length: 9 },
+            { column: 0, row: 6, horizontal: true, length: 1 },
+            { column: 0, row: 8, horizontal: true, length: 1 },
+            { column: 1, row: 1, horizontal: true, length: 2 },
+            { column: 1, row: 7, horizontal: true, length: 1 },
+            { column: 2, row: 2, horizontal: true, length: 2 },
+            { column: 2, row: 4, horizontal: true, length: 1 },
+            { column: 2, row: 5, horizontal: true, length: 1 },
+            { column: 2, row: 6, horizontal: true, length: 1 },
+            { column: 3, row: 3, horizontal: true, length: 1 },
+            { column: 3, row: 8, horizontal: true, length: 3 },
+            { column: 4, row: 6, horizontal: true, length: 1 },
+            { column: 5, row: 2, horizontal: true, length: 2 },
+            { column: 5, row: 7, horizontal: true, length: 1 },
+            { column: 6, row: 1, horizontal: true, length: 1 },
+            { column: 6, row: 6, horizontal: true, length: 2 },
+            { column: 7, row: 3, horizontal: true, length: 2 },
+            { column: 7, row: 7, horizontal: true, length: 2 },
+            { column: 8, row: 1, horizontal: true, length: 1 },
+            { column: 8, row: 2, horizontal: true, length: 1 },
+            { column: 8, row: 3, horizontal: true, length: 1 },
+            { column: 8, row: 4, horizontal: true, length: 2 },
+            { column: 8, row: 8, horizontal: true, length: 2 },
+            { column: 1, row: 1, horizontal: false, length: 2 },
+            { column: 1, row: 4, horizontal: false, length: 2 },
+            { column: 2, row: 2, horizontal: false, length: 2 },
+            { column: 2, row: 7, horizontal: false, length: 2 },
+            { column: 3, row: 0, horizontal: false, length: 1 },
+            { column: 3, row: 6, horizontal: false, length: 2 },
+            { column: 4, row: 1, horizontal: false, length: 2 },
+            { column: 5, row: 0, horizontal: false, length: 2 },
+            { column: 5, row: 8, horizontal: false, length: 1 },
+            { column: 6, row: 6, horizontal: false, length: 1 },
+            { column: 7, row: 1, horizontal: false, length: 4 },
+            { column: 7, row: 7, horizontal: false, length: 2 },
+            { column: 8, row: 2, horizontal: false, length: 1 },
+            { column: 8, row: 4, horizontal: false, length: 2 },
+            { column: 9, row: 1, horizontal: false, length: 1 },
+            { column: 9, row: 5, horizontal: false, length: 2 }
+        ].map((wall) => ({
+            x: wall.column * (pathW + wallW),
+            y: wall.row * (pathW + wallW),
+            horizontal: wall.horizontal,
+            length: wall.length * (pathW + wallW)
+        }));
+
+        walls.forEach(({ x, y, horizontal, length }) => {
+            const wall = document.createElement("div");
+            wall.setAttribute("class", "wall");
+            wall.style.cssText = `left: ${x}px; top: ${y}px; width: ${wallW}px; height: ${length}px; transform: rotate(${horizontal ? -90 : 0}deg);`;
+            mazeElement.appendChild(wall);
+        });
+
+        // Flow
+        function startGame() {
+            document.getElementById("modal-start").classList.remove("active");
+            isGamePaused = false;
+            resetGame(); startTimer();
+            playBgm(); // Start Audio
+        }
+
+        function showHelp() {
+            document.getElementById("modal-help").classList.add("active");
+            isGamePaused = true; gameInProgress = false; stopTimer();
+            pauseBgm(); // Pause Audio
+        }
+
+        function closeHelp() {
+            document.getElementById("modal-help").classList.remove("active");
+            isGamePaused = false;
+            if (timeRemaining > 0) {
+                startTimer();
+                playBgm(); // Resume Audio
+            } else {
+                gameOver();
+            }
+        }
+
+        function gameOver() {
+            document.getElementById("modal-fail").classList.add("active");
+            isGamePaused = true; gameInProgress = false;
+            stopBgm(); // Stop Audio
+        }
+
+        function showWin() {
+            stopTimer();
+            stopBgm(); // Stop Audio
+            winTimeDisplay.textContent = formatTime(timeRemaining);
+            triggerWinEffects();
+            setTimeout(() => {
+                document.getElementById("modal-win").classList.add("active");
+            }, 1500);
+            isGamePaused = true; gameInProgress = false;
+        }
+
+        function resetAndRestart() {
+            document.getElementById("modal-win").classList.remove("active");
+            document.getElementById("modal-fail").classList.remove("active");
+            resetEffects();
+            isGamePaused = false; resetGame(); startTimer();
+            playBgm(); // Restart Audio
+        }
+
+        // Input
+        joystickHeadElement.addEventListener("mousedown", function (event) {
+            if (isGamePaused) return;
+            if (!gameInProgress) {
+                mouseStartX = event.clientX; mouseStartY = event.clientY;
+                gameInProgress = true;
+                window.requestAnimationFrame(main);
+                joystickHeadElement.style.cssText = `animation: none; cursor: grabbing;`;
+            }
+        });
+
+        window.addEventListener("mousemove", function (event) {
+            if (gameInProgress && !isGamePaused) {
+                const mouseDeltaX = -Math.minmax(mouseStartX - event.clientX, 35);
+                const mouseDeltaY = -Math.minmax(mouseStartY - event.clientY, 35);
+                joystickHeadElement.style.cssText = `left: ${mouseDeltaX}px; top: ${mouseDeltaY}px; animation: none; cursor: grabbing;`;
+                const rotationY = mouseDeltaX * 0.5; const rotationX = mouseDeltaY * 0.5;
+                mazeElement.style.cssText = `transform: rotateY(${rotationY}deg) rotateX(${-rotationX}deg)`;
+                const gravity = 2; const friction = 0.01;
+                accelerationX = gravity * Math.sin((rotationY / 180) * Math.PI);
+                accelerationY = gravity * Math.sin((rotationX / 180) * Math.PI);
+                frictionX = gravity * Math.cos((rotationY / 180) * Math.PI) * friction;
+                frictionY = gravity * Math.cos((rotationX / 180) * Math.PI) * friction;
+            }
+        });
+
+        window.addEventListener("keydown", function (event) {
+            if (event.key === " ") {
+                event.preventDefault(); stopTimer(); resetGame(); resetEffects();
+                if (!document.querySelector('.modal-overlay.active')) {
+                    startTimer();
+                    playBgm();
+                }
+            }
+        });
+
+        function resetGame() {
+            timeRemaining = MAX_GAME_TIME;
+            updateTimerDisplay();
+            previousTimestamp = undefined; gameInProgress = false;
+            mouseStartX = undefined; mouseStartY = undefined;
+            accelerationX = undefined; accelerationY = undefined;
+            frictionX = undefined; frictionY = undefined;
+            mazeElement.style.cssText = `transform: rotateY(0deg) rotateX(0deg)`;
+            joystickHeadElement.style.cssText = `left: 0; top: 0; cursor: grab;`;
+            ballElements.forEach(el => el.remove()); ballElements = []; balls = [];
+            const ballPositions = [
+                { column: 0, row: 0 }, { column: 9, row: 0 },
+                { column: 0, row: 8 }, { column: 9, row: 8 }
+            ];
+            ballPositions.forEach((pos) => {
+                const ballData = {
+                    x: pos.column * (wallW + pathW) + (wallW / 2 + pathW / 2),
+                    y: pos.row * (wallW + pathW) + (wallW / 2 + pathW / 2),
+                    velocityX: 0, velocityY: 0
+                };
+                balls.push(ballData);
+                const ballEl = document.createElement("div");
+                ballEl.setAttribute("class", "ball");
+                ballEl.style.cssText = `left: ${ballData.x}px; top: ${ballData.y}px; `;
+                mazeElement.appendChild(ballEl);
+                ballElements.push(ballEl);
+            });
+        }
+
+        function main(timestamp) {
+            if (!gameInProgress || isGamePaused) return;
+            if (previousTimestamp === undefined) { previousTimestamp = timestamp; window.requestAnimationFrame(main); return; }
+            const maxVelocity = 1.5; const timeElapsed = (timestamp - previousTimestamp) / 16;
+            try {
+                if (accelerationX != undefined && accelerationY != undefined) {
+                    const velocityChangeX = accelerationX * timeElapsed; const velocityChangeY = accelerationY * timeElapsed;
+                    const frictionDeltaX = frictionX * timeElapsed; const frictionDeltaY = frictionY * timeElapsed;
+                    balls.forEach((ball) => {
+                        if (velocityChangeX == 0) ball.velocityX = slow(ball.velocityX, frictionDeltaX);
+                        else ball.velocityX = Math.minmax(ball.velocityX + velocityChangeX - Math.sign(velocityChangeX) * frictionDeltaX, maxVelocity);
+                        if (velocityChangeY == 0) ball.velocityY = slow(ball.velocityY, frictionDeltaY);
+                        else ball.velocityY = Math.minmax(ball.velocityY + velocityChangeY - Math.sign(velocityChangeY) * frictionDeltaY, maxVelocity);
+                        ball.nextX = ball.x + ball.velocityX; ball.nextY = ball.y + ball.velocityY;
+                        walls.forEach((wall) => {
+                            if (wall.horizontal) {
+                                if (ball.nextY + ballSize / 2 >= wall.y - wallW / 2 && ball.nextY - ballSize / 2 <= wall.y + wallW / 2) {
+                                    const wallStart = { x: wall.x, y: wall.y }; const wallEnd = { x: wall.x + wall.length, y: wall.y };
+                                    if (ball.nextX + ballSize / 2 >= wallStart.x - wallW / 2 && ball.nextX < wallStart.x) {
+                                        const distance = distance2D(wallStart, { x: ball.nextX, y: ball.nextY });
+                                        if (distance < ballSize / 2 + wallW / 2) Object.assign(ball, rollAroundCap(wallStart, { x: closestItCanBe(wallStart, ball).x, y: closestItCanBe(wallStart, ball).y, velocityX: ball.velocityX, velocityY: ball.velocityY }));
+                                    }
+                                    if (ball.nextX - ballSize / 2 <= wallEnd.x + wallW / 2 && ball.nextX > wallEnd.x) {
+                                        const distance = distance2D(wallEnd, { x: ball.nextX, y: ball.nextY });
+                                        if (distance < ballSize / 2 + wallW / 2) Object.assign(ball, rollAroundCap(wallEnd, { x: closestItCanBe(wallEnd, ball).x, y: closestItCanBe(wallEnd, ball).y, velocityX: ball.velocityX, velocityY: ball.velocityY }));
+                                    }
+                                    if (ball.nextX >= wallStart.x && ball.nextX <= wallEnd.x) {
+                                        ball.nextY = ball.nextY < wall.y ? wall.y - wallW / 2 - ballSize / 2 : wall.y + wallW / 2 + ballSize / 2;
+                                        ball.y = ball.nextY; ball.velocityY = -ball.velocityY / 3;
+                                    }
+                                }
+                            } else {
+                                if (ball.nextX + ballSize / 2 >= wall.x - wallW / 2 && ball.nextX - ballSize / 2 <= wall.x + wallW / 2) {
+                                    const wallStart = { x: wall.x, y: wall.y }; const wallEnd = { x: wall.x, y: wall.y + wall.length };
+                                    if (ball.nextY + ballSize / 2 >= wallStart.y - wallW / 2 && ball.nextY < wallStart.y) {
+                                        const distance = distance2D(wallStart, { x: ball.nextX, y: ball.nextY });
+                                        if (distance < ballSize / 2 + wallW / 2) Object.assign(ball, rollAroundCap(wallStart, { x: closestItCanBe(wallStart, ball).x, y: closestItCanBe(wallStart, ball).y, velocityX: ball.velocityX, velocityY: ball.velocityY }));
+                                    }
+                                    if (ball.nextY - ballSize / 2 <= wallEnd.y + wallW / 2 && ball.nextY > wallEnd.y) {
+                                        const distance = distance2D(wallEnd, { x: ball.nextX, y: ball.nextY });
+                                        if (distance < ballSize / 2 + wallW / 2) Object.assign(ball, rollAroundCap(wallEnd, { x: closestItCanBe(wallEnd, ball).x, y: closestItCanBe(wallEnd, ball).y, velocityX: ball.velocityX, velocityY: ball.velocityY }));
+                                    }
+                                    if (ball.nextY >= wallStart.y && ball.nextY <= wallEnd.y) {
+                                        ball.nextX = ball.nextX < wall.x ? wall.x - wallW / 2 - ballSize / 2 : wall.x + wallW / 2 + ballSize / 2;
+                                        ball.x = ball.nextX; ball.velocityX = -ball.velocityX / 3;
+                                    }
+                                }
+                            }
+                        });
+                        ball.x = ball.x + ball.velocityX; ball.y = ball.y + ball.velocityY;
+                    });
+                    balls.forEach(({ x, y }, index) => { ballElements[index].style.cssText = `left: ${x}px; top: ${y}px; `; });
+                }
+                if (balls.every((ball) => distance2D(ball, { x: 350 / 2, y: 315 / 2 }) < 65 / 2)) { showWin(); }
+                else { previousTimestamp = timestamp; window.requestAnimationFrame(main); }
+            } catch (error) { throw error; }
+        }
+        resetGame();
+    </script>
+</body>
+
+</html>

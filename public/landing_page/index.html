@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KALKI THE AVATAR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Poppins:wght@400;600&display=swap"
+    rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: black;
+      overflow: hidden;
+    }
+
+    /* VIDEO CROSSFADE SETUP */
+    video {
+      width: 100vw;
+      height: 100vh;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+      /* This makes any opacity change perfectly smooth */
+      transition: opacity 1.5s ease-in-out;
+    }
+
+    #startVideo {
+      z-index: 1;
+      opacity: 1;
+    }
+
+    #introVideo {
+      z-index: 2;
+      opacity: 0;
+    }
+
+    /* START BUTTON */
+    #startBtn {
+      position: absolute;
+      bottom: 8%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 15, 15, 0.85);
+      color: #ffae42;
+      border: 2px solid #ffae42;
+      padding: 12px 45px;
+      font-size: 1.5rem;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      cursor: pointer;
+      border-radius: 30px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      z-index: 10;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(3px);
+    }
+
+    #startBtn:hover {
+      background: #ffae42;
+      color: #000;
+      box-shadow: 0 0 20px rgba(255, 174, 66, 0.6);
+      transform: translateX(-50%) scale(1.05);
+    }
+
+    /* SKIP BUTTON */
+    #skipBtn {
+      position: absolute;
+      bottom: 30px;
+      right: 30px;
+      background: rgba(0, 0, 0, 0.6);
+      color: #eee;
+      border: 1px solid #ffae42;
+      padding: 8px 22px;
+      font-size: 0.95rem;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      z-index: 10;
+      backdrop-filter: blur(4px);
+      transition: all 0.5s ease;
+      animation: slideUp 0.8s ease-out forwards;
+    }
+
+    #skipBtn:hover {
+      background: #ffae42;
+      color: #000;
+      box-shadow: 0 0 15px rgba(255, 174, 66, 0.5);
+    }
+
+    /* BUTTON FADE ANIMATIONS */
+    .fade-out {
+      animation: fadeOut 1s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes fadeOut {
+      from {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0;
+      }
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <video id="startVideo" autoplay muted loop playsinline>
+    <source src="background_video.mp4" type="video/mp4">
+  </video>
+
+  <video id="introVideo" style="display:none;" playsinline>
+    <source src="introduction_video.mp4" type="video/mp4">
+  </video>
+
+  <button id="startBtn">Start</button>
+  <button id="skipBtn" style="display:none;">Skip ▶</button>
+
+  <script>
+    const startVideo = document.getElementById('startVideo');
+    const introVideo = document.getElementById('introVideo');
+    const startBtn = document.getElementById('startBtn');
+    const skipBtn = document.getElementById('skipBtn');
+
+    startBtn.addEventListener('click', () => {
+      startBtn.classList.add('fade-out');
+
+      introVideo.style.display = 'block';
+      introVideo.play();
+      introVideo.volume = 0.2;
+
+      // Smooth Crossfade between videos
+      setTimeout(() => {
+        introVideo.style.opacity = '1';
+        startVideo.style.opacity = '0';
+      }, 50);
+
+      setTimeout(() => {
+        startVideo.style.display = 'none';
+        startBtn.style.display = 'none';
+        skipBtn.style.display = 'block';
+      }, 1500);
+    });
+
+    function goToHome() {
+      // Fade out the skip button and the intro video to pure black
+      skipBtn.style.opacity = '0';
+      introVideo.style.opacity = '0';
+
+      // Wait for the 1.5s CSS transition to finish, then change page
+      setTimeout(() => {
+        window.location.href = '../homepage/home.html';
+      }, 1500);
+    }
+
+    skipBtn.addEventListener('click', goToHome);
+    introVideo.addEventListener('ended', goToHome);
+  </script>
+</body>
+
+</html>

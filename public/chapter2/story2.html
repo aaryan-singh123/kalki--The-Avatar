@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalki: Chapter 2</title>
+    <style>
+        :root {
+            --primary-hue: 210;
+            --accent-color: #00e5ff;
+            --glass-bg: rgba(0, 0, 0, 0.75);
+            --glass-blur: blur(20px);
+            --glass-border: 1px solid rgba(255, 255, 255, 0.2);
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            overflow: hidden;
+            background: #000;
+            font-family: var(--font-main);
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: #111;
+        }
+
+        #game-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            opacity: 1;
+            transition: opacity 0.8s ease;
+        }
+
+        .game-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            z-index: 1;
+        }
+
+        #dialog-box {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 98%;
+            max-width: 1800px;
+            height: 160px;
+            min-height: 160px;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: var(--glass-border);
+            border-top: 3px solid var(--accent-color);
+            border-radius: 16px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.7);
+            z-index: 10;
+            display: flex;
+            flex-direction: row;
+            align-items: flex-start;
+            padding: 20px;
+        }
+
+        #speaker-avatar {
+            position: absolute;
+            left: 20px;
+            bottom: 20px;
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid var(--accent-color);
+            box-shadow: 0 0 25px rgba(0, 229, 255, 0.5);
+            background: #000;
+            z-index: 15;
+            display: none;
+        }
+
+        .dialog-content {
+            margin-left: 220px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            height: 100%;
+            padding-top: 5px;
+        }
+
+        .name-row {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 5px;
+        }
+
+        #speaker-name {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.6);
+        }
+
+        #dialogue-text {
+            font-size: 1.2rem;
+            color: #fff;
+            line-height: 1.4;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+        }
+
+        #controls {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 10px;
+            min-width: 100px;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            padding-left: 20px;
+            height: 100%;
+        }
+
+        .game-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: #ddd;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .game-btn:hover {
+            background: var(--accent-color);
+            color: #000;
+            box-shadow: 0 0 15px var(--accent-color);
+        }
+
+        .skipping-active {
+            background: #ffcc00 !important;
+            color: #000 !important;
+            box-shadow: 0 0 15px #ffcc00;
+        }
+
+        #menu-btn {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.5);
+            color: white;
+            border: 2px solid white;
+            padding: 10px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        #menu-btn:hover {
+            background: white;
+            color: black;
+            box-shadow: 0 0 15px white;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-option {
+            width: 250px;
+            padding: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            border: 1px solid #555;
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: 0.2s;
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .menu-option:hover {
+            background: var(--accent-color);
+            color: #000;
+            transform: scale(1.05);
+        }
+
+        #mini-game-frame {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .popup-box {
+            background: var(--glass-bg);
+            border: 2px solid var(--accent-color);
+            padding: 50px 70px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.3);
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .popup-title {
+            color: var(--accent-color);
+            font-size: 3rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px var(--accent-color);
+        }
+
+        .popup-subtitle {
+            color: #aaa;
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+        }
+
+        .popup-btn-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+
+        .popup-btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: 0.3s;
+        }
+
+        .btn-home {
+            background: transparent;
+            color: #fff;
+            border: 2px solid #555;
+        }
+
+        .btn-home:hover {
+            border-color: #fff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.5);
+        }
+
+        .btn-next-chap {
+            background: var(--accent-color);
+            color: #000;
+            border: 2px solid var(--accent-color);
+        }
+
+        .btn-next-chap:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--accent-color);
+        }
+
+        @keyframes popIn {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="game-container">
+        <video id="game-video" playsinline muted></video>
+        <div id="bg-layer-1" class="game-background" style="opacity: 1;"></div>
+        <div id="bg-layer-2" class="game-background" style="opacity: 0;"></div>
+        <button id="menu-btn">MENU</button>
+        <div id="dialog-box">
+            <img id="speaker-avatar" src="" alt="Avatar">
+            <div class="dialog-content">
+                <div class="name-row">
+                    <div id="speaker-name">Speaker</div>
+                </div>
+                <div id="dialogue-text">...</div>
+            </div>
+            <div id="controls">
+                <button id="btn-next" class="game-btn">Next</button>
+                <button id="btn-prev" class="game-btn">Prev</button>
+                <button id="btn-skip" class="game-btn">Skip</button>
+            </div>
+        </div>
+        <div id="menu-overlay" class="overlay">
+            <h1 style="color:white; margin-bottom:30px; font-size: 3rem; letter-spacing: 5px;">PAUSED</h1>
+            <div class="menu-option" id="opt-resume">Resume</div>
+            <div class="menu-option" id="opt-restart">Restart</div>
+            <div class="menu-option" id="opt-home">Home</div>
+        </div>
+        <div id="mini-game-overlay" class="overlay">
+            <iframe id="mini-game-frame" src=""></iframe>
+        </div>
+        <div id="completion-overlay" class="overlay">
+            <div class="popup-box">
+                <div class="popup-title">Chapter 2 Cleared</div>
+                <div class="popup-subtitle">Chapter Completed Successfully</div>
+                <div class="popup-btn-container">
+                    <button class="popup-btn btn-home" id="popup-home">Home</button>
+                    <button class="popup-btn btn-next-chap" id="popup-next">Chapter 3</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // --- SOUND INITIALIZATION ---
+        const popSound = new Audio('pop.mp3');
+
+        function playPop() {
+            popSound.currentTime = 0; // Allows rapid clicking
+            popSound.play().catch(err => console.log("Audio playback blocked:", err));
+        }
+
+        const storyScript = [
+            { id: 1, type: 'dialog', speaker: 'LUX', text: "Velocity is stable. Next stop: Earth.", bg: 's2_0.jpeg', portrait: 'lux.jpeg' },
+            { id: 2, type: 'dialog', speaker: 'PYRO', text: "(Pulling at his collar) This suit is tight. Do we really need it?", bg: 's2_1.png', portrait: 'pyro.jpeg' },
+            { id: 3, type: 'dialog', speaker: 'AERO', text: "Yes, Pyro! Earth's atmosphere is toxic. If you take off your helmet, you won't survive 5 minutes.", portrait: 'aero.jpeg' },
+            { id: 4, type: 'dialog', speaker: 'GEO', text: "It's sad. Air is supposed to give life, not take it.", bg: 's2_1.png', portrait: 'geo.jpeg' },
+            { id: 5, type: 'dialog', speaker: 'HYDRO', text: "Stay focused, everyone. We are entering the asteroid belt.", bg: 's2_2.png', portrait: 'hydro.jpeg' },
+            { id: 6, type: 'dialog', speaker: 'SYSTEM', text: "WARNING! COLLISION IMMINENT.", bg: 's2_2.png', portrait: '' },
+            { id: 7, type: 'dialog', speaker: 'GEO', text: "Look out! Huge rock on the left!", bg: 's2_3.png', portrait: 'geo.jpeg' },
+            { id: 8, type: 'dialog', speaker: 'LUX', text: "(Gritting teeth) I see it! Holding on tight!", portrait: 'lux.jpeg' },
+            { id: 9, type: 'dialog', speaker: 'AERO', text: "The shields are dropping! The ship can't take many hits!", portrait: 'aero.jpeg' },
+            { id: 10, type: 'dialog', speaker: 'LUX', text: "Let me handle this. Watch me!", bg: 's2_3.png', portrait: 'lux.jpeg' },
+            { id: 11, type: 'minigame', gamePath: 'space_game.html' },
+            { id: 12, type: 'dialog', speaker: 'HYDRO', text: "Wait! Stop! Look at that asteroid. It is... glowing?", bg: 's2_4.png', portrait: 'hydro.jpeg' },
+            { id: 13, type: 'dialog', speaker: 'AERO', text: "My scanners are going crazy. That rock has massive energy.", portrait: 'aero.jpeg' },
+            { id: 14, type: 'dialog', speaker: 'LUX', text: "Is that... one of the Elements? The Space Stone? Geo, use the claw!", bg: 's2_4.png', portrait: 'lux.jpeg' },
+            { id: 15, type: 'dialog', speaker: 'GEO', text: "(Focused) Got it! The stone is safe. But I don't know how to use it yet.", bg: 's2_5.png', portrait: 'geo.jpeg' },
+            { id: 16, type: 'dialog', speaker: 'LUX', text: "We are here. (Silence fills the cockpit)", bg: 's2_6.png', portrait: 'lux.jpeg' },
+            { id: 17, type: 'dialog', speaker: 'GEO', text: "(Tears in eyes) It looks... dead. No green forests, no blue oceans.", portrait: 'geo.jpeg' },
+            { id: 18, type: 'dialog', speaker: 'PYRO', text: "I thought Earth was beautiful. This looks like a junkyard.", portrait: 'pyro.jpeg' },
+            { id: 19, type: 'dialog', speaker: 'HYDRO', text: "This is why we need the Elements. To fix this.", bg: 's2_6.png', portrait: 'hydro.jpeg' },
+            { id: 20, type: 'dialog', speaker: 'AERO', text: "BOOM! We lost the main engine! We are falling fast!", bg: 's2_7.png', portrait: 'aero.jpeg' },
+            { id: 21, type: 'dialog', speaker: 'LUX', text: "Controls are not responding! We are going to crash!", bg: 's2_7.png', portrait: 'lux.jpeg' },
+            { id: 22, type: 'dialog', speaker: 'HYDRO', text: "The Stone! It's reacting! (A purple energy shield wraps the ship)", bg: 's2_8.png', portrait: 'hydro.jpeg' },
+            { id: 23, type: 'dialog', speaker: 'GEO', text: "It's protecting the spaceship!!", bg: 's2_8.png', portrait: 'geo.jpeg' },
+            { id: 24, type: 'dialog', speaker: 'HYDRO', text: "(Coughing) Sound off! Everyone okay?", bg: 's2_9.png', portrait: 'hydro.jpeg' },
+            { id: 25, type: 'dialog', speaker: 'PYRO', text: "That was... crazy. My head hurts, but I am alive.", bg: 's2_9.png', portrait: 'pyro.jpeg' },
+            { id: 26, type: 'dialog', speaker: 'LUX', text: "The ship is total toast. We are stuck here.", bg: 's2_10.png', portrait: 'lux.jpeg' },
+            { id: 27, type: 'dialog', speaker: 'GEO', text: "(Looking out the broken window) We are on Earth. The journey begins now.", bg: 's2_10.png', portrait: 'geo.jpeg' }
+        ];
+
+        let gameState = { currentIndex: 0, isTyping: false, isSkipping: false, isPaused: false, typingSpeed: 30, history: [] };
+        let typeWriterTimeout, currentBgUrl = "";
+        const bgLayer1 = document.getElementById('bg-layer-1'), bgLayer2 = document.getElementById('bg-layer-2');
+        let activeLayer = 1;
+
+        const elVideo = document.getElementById('game-video'), elAvatar = document.getElementById('speaker-avatar'), elName = document.getElementById('speaker-name'), elText = document.getElementById('dialogue-text'), elDialogBox = document.getElementById('dialog-box'), btnNext = document.getElementById('btn-next'), btnPrev = document.getElementById('btn-prev'), btnSkip = document.getElementById('btn-skip'), menuOverlay = document.getElementById('menu-overlay'), miniGameOverlay = document.getElementById('mini-game-overlay'), miniGameFrame = document.getElementById('mini-game-frame'), completionOverlay = document.getElementById('completion-overlay');
+
+        function initGame() {
+            gameState.currentIndex = 0;
+            gameState.history = [];
+            gameState.isPaused = false;
+            gameState.isSkipping = false;
+            currentBgUrl = "";
+            miniGameOverlay.style.display = 'none';
+            miniGameFrame.src = "";
+            menuOverlay.style.display = 'none';
+            completionOverlay.style.display = 'none';
+            elDialogBox.style.display = 'flex';
+            bgLayer1.style.opacity = 1;
+            bgLayer2.style.opacity = 0;
+            activeLayer = 1;
+            elVideo.style.opacity = 0;
+            loadScene(gameState.currentIndex);
+        }
+
+        async function showCompletionPopup() {
+            elDialogBox.style.display = 'none';
+            document.getElementById('menu-btn').style.display = 'none';
+            elVideo.pause();
+
+            const token = localStorage.getItem('token');
+            const currentChapter = 2;
+
+            if (!token) {
+                let savedLevel = parseInt(localStorage.getItem('unlockedLevel')) || 1;
+                if (savedLevel <= currentChapter) {
+                    localStorage.setItem('unlockedLevel', currentChapter + 1);
+                }
+                completionOverlay.style.display = 'flex';
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/complete-level', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: token, levelCompleted: currentChapter })
+                });
+                const data = await res.json();
+                if (data.status === 'ok') localStorage.setItem('unlockedLevel', data.newLevel);
+            } catch (err) { console.error("API Error:", err); }
+
+            completionOverlay.style.display = 'flex';
+        }
+
+        function loadScene(index) {
+            if (index >= storyScript.length) {
+                showCompletionPopup();
+                return;
+            }
+
+            const sceneData = storyScript[index];
+            elVideo.onended = null;
+
+            if (sceneData.type === 'minigame') {
+                if (gameState.isSkipping) forceStopSkip();
+                triggerMiniGame(sceneData);
+                return;
+            }
+
+            if (sceneData.video) {
+                bgLayer1.style.opacity = 0;
+                bgLayer2.style.opacity = 0;
+                elVideo.loop = false;
+                elVideo.onended = function () { handleNext(); };
+                if (!elVideo.src.includes(sceneData.video)) { elVideo.src = sceneData.video; elVideo.load(); }
+                elVideo.play().catch(e => console.log("Auto-play prevented", e));
+                elVideo.style.opacity = 1;
+                currentBgUrl = "VIDEO_MODE";
+            } else {
+                elVideo.style.opacity = 0;
+                setTimeout(() => { if (elVideo.style.opacity == 0) elVideo.pause(); }, 800);
+
+                if (sceneData.bg) {
+                    if (currentBgUrl !== sceneData.bg) {
+                        currentBgUrl = sceneData.bg;
+                        if (activeLayer === 1) {
+                            bgLayer2.style.backgroundImage = `url('${sceneData.bg}')`;
+                            bgLayer2.style.opacity = 1;
+                            bgLayer1.style.opacity = 0;
+                            activeLayer = 2;
+                        } else {
+                            bgLayer1.style.backgroundImage = `url('${sceneData.bg}')`;
+                            bgLayer1.style.opacity = 1;
+                            bgLayer2.style.opacity = 0;
+                            activeLayer = 1;
+                        }
+                    } else {
+                        if (activeLayer === 1) bgLayer1.style.opacity = 1;
+                        else bgLayer2.style.opacity = 1;
+                    }
+                }
+            }
+
+            if (sceneData.portrait) { elAvatar.src = sceneData.portrait; elAvatar.style.display = 'block'; }
+            else { elAvatar.style.display = 'none'; }
+
+            elName.innerText = sceneData.speaker;
+            elDialogBox.style.display = 'flex';
+            elText.innerHTML = "";
+            gameState.isTyping = true;
+            let charIndex = 0;
+            clearTimeout(typeWriterTimeout);
+
+            const currentSpeed = gameState.isSkipping ? 1 : gameState.typingSpeed;
+
+            function typeChar() {
+                if (charIndex < sceneData.text.length) {
+                    elText.innerHTML += sceneData.text.charAt(charIndex);
+                    charIndex++;
+                    if (!gameState.isPaused) typeWriterTimeout = setTimeout(typeChar, currentSpeed);
+                } else {
+                    gameState.isTyping = false;
+                    if (gameState.isSkipping) setTimeout(handleNext, 50);
+                }
+            }
+            typeChar();
+            btnPrev.disabled = (index === 0);
+        }
+
+        function handleNext() {
+            if (gameState.isPaused) return;
+            if (gameState.isTyping) {
+                clearTimeout(typeWriterTimeout);
+                elText.innerHTML = storyScript[gameState.currentIndex].text;
+                gameState.isTyping = false;
+                if (gameState.isSkipping) setTimeout(handleNext, 50);
+                return;
+            }
+            gameState.history.push(gameState.currentIndex);
+            gameState.currentIndex++;
+            loadScene(gameState.currentIndex);
+        }
+
+        function handlePrev() {
+            if (gameState.isPaused || gameState.history.length === 0) return;
+            clearTimeout(typeWriterTimeout);
+            forceStopSkip();
+            gameState.currentIndex = gameState.history.pop();
+            currentBgUrl = "";
+            loadScene(gameState.currentIndex);
+        }
+
+        function toggleSkip() {
+            gameState.isSkipping = !gameState.isSkipping;
+            btnSkip.classList.toggle('skipping-active', gameState.isSkipping);
+            if (gameState.isSkipping) handleNext();
+        }
+
+        function forceStopSkip() { gameState.isSkipping = false; btnSkip.classList.remove('skipping-active'); }
+
+        function triggerMiniGame(data) {
+            elDialogBox.style.display = 'none';
+            miniGameOverlay.style.display = 'flex';
+            miniGameFrame.src = data.gamePath;
+            miniGameFrame.focus();
+        }
+
+        window.addEventListener('message', function (event) {
+            if (event.data === "GAME_COMPLETED") {
+                miniGameOverlay.style.display = 'none';
+                miniGameFrame.src = ""; // Stops Game Audio
+                gameState.history.push(gameState.currentIndex);
+                gameState.currentIndex++;
+                loadScene(gameState.currentIndex);
+            } else if (event.data === "GO_BACK") {
+                miniGameOverlay.style.display = 'none';
+                miniGameFrame.src = ""; // Stops Game Audio
+                handlePrev();
+            }
+        });
+
+        function toggleMenu() {
+            gameState.isPaused = !gameState.isPaused;
+            menuOverlay.style.display = gameState.isPaused ? 'flex' : 'none';
+            if (gameState.isPaused) { clearTimeout(typeWriterTimeout); elVideo.pause(); }
+            else { if (elVideo.style.opacity == 1) elVideo.play(); if (gameState.isTyping) loadScene(gameState.currentIndex); }
+        }
+
+        // --- BUTTON LISTENERS WITH POP SOUND ---
+        btnNext.addEventListener('click', () => { playPop(); handleNext(); });
+        btnPrev.addEventListener('click', () => { playPop(); handlePrev(); });
+        btnSkip.addEventListener('click', () => { playPop(); toggleSkip(); });
+
+        document.getElementById('menu-btn').addEventListener('click', () => { playPop(); toggleMenu(); });
+        document.getElementById('opt-resume').addEventListener('click', () => { playPop(); toggleMenu(); });
+        document.getElementById('opt-restart').addEventListener('click', () => { playPop(); if (gameState.isPaused) toggleMenu(); initGame(); });
+        document.getElementById('opt-home').addEventListener('click', () => { playPop(); window.location.href = "../homepage/home.html"; });
+
+        document.getElementById('popup-home').addEventListener('click', () => { playPop(); window.location.href = "../homepage/home.html"; });
+        document.getElementById('popup-next').addEventListener('click', () => { playPop(); window.location.href = "../chapter3/story3.html"; });
+
+        initGame();
+    </script>
+</body>
+
+</html>

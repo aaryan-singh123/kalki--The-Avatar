@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mars to Earth - Protocol Alpha</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at center, #1a1a4a 0%, #000000 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* BACK BUTTON STYLE */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #00ccff;
+            border: 2px solid #4a4aff;
+            border-radius: 4px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 10000;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            box-shadow: 0 0 10px rgba(74, 74, 255, 0.4);
+        }
+
+        .back-btn:hover {
+            background: rgba(74, 74, 255, 0.3);
+            color: #fff;
+            box-shadow: 0 0 20px rgba(74, 74, 255, 0.8);
+        }
+
+        .game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            margin: 20px auto;
+            border: 3px solid #4a4aff;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(74, 74, 255, 0.6), inset 0 0 30px rgba(74, 74, 255, 0.3);
+            background: #000;
+        }
+
+        #gameCanvas {
+            display: block;
+        }
+
+        .game-ui {
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 30px;
+            color: white;
+            pointer-events: none;
+        }
+
+        .hud-text {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px currentColor;
+        }
+
+        .time-display {
+            color: #ffaa00;
+        }
+
+        .score-display {
+            color: #4aff4a;
+        }
+
+        .power-container {
+            position: absolute;
+            top: 60px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+
+        .power-label {
+            color: #ff3333;
+            font-size: 14px;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px #ff3333;
+        }
+
+        .power-meter {
+            width: 200px;
+            height: 16px;
+            background: #111;
+            border: 2px solid #555;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 0 10px rgba(255, 50, 50, 0.3);
+        }
+
+        .power-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(to right, #ff3333, #ffaa00);
+            box-shadow: 0 0 15px #ff3333;
+            transition: width 0.1s linear;
+        }
+
+        .mission-status {
+            position: absolute;
+            top: 110px;
+            right: 30px;
+            color: #00ccff;
+            font-size: 16px;
+            text-align: right;
+            text-shadow: 0 0 8px #00ccff;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 0, 10, 0.85);
+            backdrop-filter: blur(4px);
+            z-index: 10;
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .screen h1 {
+            font-size: 52px;
+            margin-bottom: 20px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .screen h3 {
+            font-size: 22px;
+            color: #aaaaff;
+            margin-bottom: 10px;
+        }
+
+        .controls-box {
+            margin-top: 30px;
+            background: rgba(74, 74, 255, 0.1);
+            border: 1px solid rgba(74, 74, 255, 0.4);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: left;
+            line-height: 1.6;
+            color: #ccccff;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 20px;
+            font-weight: bold;
+            background: linear-gradient(180deg, rgba(74, 74, 255, 0.6) 0%, rgba(30, 30, 180, 0.8) 100%);
+            color: white;
+            border: 2px solid #8888ff;
+            border-radius: 4px;
+            cursor: pointer;
+            margin: 20px;
+            box-shadow: 0 0 15px rgba(74, 74, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn:hover {
+            background: linear-gradient(180deg, rgba(94, 94, 255, 0.8) 0%, rgba(50, 50, 200, 0.9) 100%);
+            box-shadow: 0 0 30px rgba(74, 74, 255, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .game-over {
+            display: none;
+        }
+
+        .game-complete {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <button class="back-btn" onclick="goBack()">← BACK</button>
+
+    <audio id="gameAudio" loop>
+        <source src="game_bgm.mpeg" type="audio/mpeg">
+    </audio>
+
+    <div class="game-container">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div class="game-ui">
+            <div class="hud-text time-display" id="timeDisplay">TIME: 60</div>
+            <div class="hud-text score-display" id="scoreDisplay">KILLS: 0/20</div>
+        </div>
+        <div class="power-container">
+            <div class="power-label">WEAPON POWER</div>
+            <div class="power-meter">
+                <div class="power-fill" id="powerFill"></div>
+            </div>
+        </div>
+        <div class="mission-status" id="missionStatus">OBJECTIVE: ELIMINATE 20 ASTEROIDS</div>
+
+        <div class="screen start-screen">
+            <h1 style="color: #ffaa00;">MARS TO EARTH RUN</h1>
+            <h3>MISSION PROTOCOLS:</h3>
+            <h3>1. SURVIVE FOR 60 SECONDS</h3>
+            <h3>2. ELIMINATE 20 HOSTILES</h3>
+            <button class="btn" id="startBtn">INITIATE LAUNCH</button>
+            <div class="controls-box">
+                <p><b>[PILOT CONTROLS]</b></p>
+                <p>▸ <b>W / S</b> or <b>UP / DOWN</b> : Thruster Control</p>
+                <p>▸ <b>SPACEBAR</b> : Plasma Cannon (Watch Power Levels)</p>
+            </div>
+        </div>
+
+        <div class="screen game-over">
+            <h1 style="color: #ff5555;">CRITICAL FAILURE</h1>
+            <h2 style="font-size: 24px; margin-bottom: 30px; color: #ffaaaa; text-shadow: 0 0 10px #ff5555;"
+                id="failureReason"></h2>
+            <button class="btn" id="restartBtn">REBOOT SYSTEMS</button>
+        </div>
+
+        <div class="screen game-complete">
+            <h1 style="color: #4aff4a;">OBJECTIVES COMPLETE</h1>
+            <h3 style="margin-bottom: 30px;">Orbit Stabilized. Ready for next sector.</h3>
+            <button class="btn" id="goAheadBtn">GO AHEAD</button>
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            window.parent.postMessage("GO_BACK", "*");
+        }
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const startScreen = document.querySelector('.start-screen');
+        const gameOverScreen = document.querySelector('.game-over');
+        const gameCompleteScreen = document.querySelector('.game-complete');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const goAheadBtn = document.getElementById('goAheadBtn');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const powerFill = document.getElementById('powerFill');
+        const missionStatus = document.getElementById('missionStatus');
+        const failureReason = document.getElementById('failureReason');
+
+        // --- AUDIO SETUP ---
+        const bgm = document.getElementById('gameAudio');
+        bgm.volume = 0.3; // Set volume to 30% (Not too high, not too low)
+        // -------------------
+
+        let gameActive = false, asteroidsDestroyed = 0, asteroidsTarget = 20, timeLeft = 60, gameTime = 0, powerLevel = 100, firingCooldown = 0, asteroidInterval, targetReached = false, screenShake = 0;
+        let spaceship = { x: 80, y: canvas.height / 2, width: 60, height: 30, speed: 0, maxSpeed: 9, acceleration: 0.5, deceleration: 0.3, rotation: 0 };
+        let missiles = [], asteroids = [], stars = [], particles = [], engineTrails = [];
+
+        function initStars() { stars = []; for (let i = 0; i < 250; i++) stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, size: Math.random() * 1.5, speed: 0.2 + Math.random() * 2, blink: Math.random() }); }
+        function createAsteroid() { const size = 25 + Math.random() * 40; asteroids.push({ x: canvas.width + size, y: Math.random() * (canvas.height - size), size: size, speedX: 4 + Math.random() * 3 + (60 - timeLeft) * 0.1, speedY: (Math.random() - 0.5) * 2, rotation: 0, rotationSpeed: (Math.random() - 0.5) * 0.1 }); }
+        function createExplosion(x, y, color, sizeScale = 1) { screenShake = 5 * sizeScale; for (let i = 0; i < 25 * sizeScale; i++) particles.push({ x: x, y: y, size: (2 + Math.random() * 4) * sizeScale, speedX: (Math.random() - 0.5) * 10 * sizeScale, speedY: (Math.random() - 0.5) * 10 * sizeScale, color: color, life: 30 + Math.random() * 20 }); }
+        function createEngineTrail() { for (let i = 0; i < 2; i++) engineTrails.push({ x: spaceship.x - 10, y: spaceship.y + spaceship.height / 2 + (Math.random() - 0.5) * 4, size: 2 + Math.random() * 3, speedX: - (4 + Math.random() * 4), speedY: (Math.random() - 0.5) * 1, life: 15 + Math.random() * 10, color: `rgba(100, 200, 255, ${0.5 + Math.random() * 0.5})` }); }
+        function fireMissile() { if (powerLevel >= 25 && gameActive) { missiles.push({ x: spaceship.x + spaceship.width - 10, y: spaceship.y + spaceship.height / 2 + 2, width: 20, height: 4, speed: 15, color: '#00ffff' }); powerLevel -= 25; firingCooldown = 15; spaceship.x -= 2; } }
+
+        function update() {
+            if (!gameActive) return;
+            gameTime++; if (screenShake > 0) screenShake *= 0.9;
+            if (firingCooldown > 0) firingCooldown--; else if (powerLevel < 100) powerLevel += 0.6;
+            powerFill.style.width = powerLevel + '%'; powerFill.style.background = powerLevel < 25 ? "#ff3333" : "linear-gradient(to right, #ff3333, #ffaa00, #00ffff)";
+            if (gameTime % 60 === 0) { timeLeft--; timeDisplay.textContent = 'TIME: ' + timeLeft; if (timeLeft <= 0) { if (asteroidsDestroyed >= asteroidsTarget) gameComplete(); else gameOver("Time exceeded. Sector overrun."); return; } }
+
+            spaceship.y += spaceship.speed; spaceship.rotation = (spaceship.speed / spaceship.maxSpeed) * 0.3;
+            if (spaceship.x < 80) spaceship.x += 0.2;
+            if (spaceship.y < 0) spaceship.y = 0; if (spaceship.y > canvas.height - spaceship.height) spaceship.y = canvas.height - spaceship.height;
+            createEngineTrail();
+
+            for (let i = missiles.length - 1; i >= 0; i--) {
+                missiles[i].x += missiles[i].speed;
+                if (missiles[i].x > canvas.width) { missiles.splice(i, 1); continue; }
+                for (let j = asteroids.length - 1; j >= 0; j--) {
+                    if (checkCollision(missiles[i], asteroids[j])) {
+                        if (asteroidsDestroyed < asteroidsTarget) { asteroidsDestroyed++; scoreDisplay.textContent = 'KILLS: ' + asteroidsDestroyed + '/' + asteroidsTarget; if (asteroidsDestroyed >= asteroidsTarget && !targetReached) { targetReached = true; missionStatus.textContent = 'OBJECTIVE COMPLETE. SURVIVE.'; missionStatus.style.color = "#4aff4a"; } }
+                        createExplosion(asteroids[j].x + asteroids[j].size / 2, asteroids[j].y + asteroids[j].size / 2, '#ffaa00');
+                        missiles.splice(i, 1); asteroids.splice(j, 1); break;
+                    }
+                }
+            }
+            for (let i = asteroids.length - 1; i >= 0; i--) {
+                asteroids[i].x -= asteroids[i].speedX; asteroids[i].y += asteroids[i].speedY; asteroids[i].rotation += asteroids[i].rotationSpeed;
+                if (asteroids[i].x < -asteroids[i].size * 2) { asteroids.splice(i, 1); continue; }
+                let shipHitbox = { x: spaceship.x + 10, y: spaceship.y + 10, width: spaceship.width - 20, height: spaceship.height - 20 };
+                if (checkCollision(shipHitbox, asteroids[i])) { createExplosion(spaceship.x + spaceship.width / 2, spaceship.y + spaceship.height / 2, '#00ffff', 3); gameOver("Hull Integrity Critical. Vessel Lost."); return; }
+            }
+            for (let i = particles.length - 1; i >= 0; i--) { particles[i].x += particles[i].speedX; particles[i].y += particles[i].speedY; particles[i].life--; if (particles[i].life <= 0) particles.splice(i, 1); }
+            for (let i = engineTrails.length - 1; i >= 0; i--) { engineTrails[i].x += engineTrails[i].speedX; engineTrails[i].y += engineTrails[i].speedY; engineTrails[i].life--; if (engineTrails[i].life <= 0) engineTrails.splice(i, 1); }
+            for (let i = 0; i < stars.length; i++) { stars[i].x -= stars[i].speed; if (stars[i].x < 0) { stars[i].x = canvas.width; stars[i].y = Math.random() * canvas.height; } }
+        }
+
+        function checkCollision(rect, asteroid) { return rect.x < asteroid.x + asteroid.size && rect.x + rect.width > asteroid.x && rect.y < asteroid.y + asteroid.size && rect.y + rect.height > asteroid.y; }
+
+        function drawCinematicSpaceship(ctx, x, y, width, height, rotation) {
+            ctx.save(); ctx.translate(x + width / 2, y + height / 2); ctx.rotate(rotation); ctx.translate(-width / 2, -height / 2);
+            const gradientGlow = ctx.createRadialGradient(0, height / 2, 2, 0, height / 2, 20); gradientGlow.addColorStop(0, "rgba(0, 255, 255, 0.8)"); gradientGlow.addColorStop(1, "rgba(0, 0, 255, 0)"); ctx.fillStyle = gradientGlow; ctx.fillRect(-20, 0, 40, height);
+            ctx.fillStyle = "#2a2a4a"; ctx.beginPath(); ctx.moveTo(0, height * 0.3); ctx.lineTo(width, height * 0.5); ctx.lineTo(0, height * 0.7); ctx.lineTo(10, height * 0.5); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#4a4aff"; ctx.beginPath(); ctx.moveTo(10, height * 0.4); ctx.lineTo(width * 0.4, height * 0.5); ctx.lineTo(-10, height); ctx.lineTo(10, height * 0.6); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(10, height * 0.6); ctx.lineTo(width * 0.4, height * 0.5); ctx.lineTo(-10, 0); ctx.lineTo(10, height * 0.4); ctx.closePath(); ctx.fill();
+            const cockpitGrad = ctx.createLinearGradient(15, 0, 40, 0); cockpitGrad.addColorStop(0, "#00ccff"); cockpitGrad.addColorStop(1, "#ffffff"); ctx.fillStyle = cockpitGrad; ctx.beginPath(); ctx.ellipse(width * 0.4, height * 0.45, 12, 4, Math.PI / 10, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(100, 200, 255, 0.3)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(5, height * 0.5); ctx.lineTo(width * 0.8, height * 0.5); ctx.stroke(); ctx.restore();
+        }
+
+        function draw() {
+            let shakeX = 0, shakeY = 0; if (screenShake > 0.5) { shakeX = (Math.random() - 0.5) * screenShake; shakeY = (Math.random() - 0.5) * screenShake; }
+            ctx.save(); ctx.translate(shakeX, shakeY); ctx.fillStyle = '#000'; ctx.fillRect(-shakeX, -shakeY, canvas.width, canvas.height);
+            for (let i = 0; i < stars.length; i++) { ctx.fillStyle = `rgba(255, 255, 255, ${Math.abs(Math.sin(gameTime * 0.05 + stars[i].blink))})`; ctx.beginPath(); ctx.arc(stars[i].x, stars[i].y, stars[i].size, 0, Math.PI * 2); ctx.fill(); }
+            for (let i = 0; i < engineTrails.length; i++) { ctx.fillStyle = engineTrails[i].color; ctx.globalAlpha = engineTrails[i].life / 20; ctx.beginPath(); ctx.arc(engineTrails[i].x, engineTrails[i].y, engineTrails[i].size, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1;
+            drawCinematicSpaceship(ctx, spaceship.x, spaceship.y, spaceship.width, spaceship.height, spaceship.rotation);
+            for (let i = 0; i < missiles.length; i++) { ctx.fillStyle = missiles[i].color; ctx.shadowBlur = 10; ctx.shadowColor = missiles[i].color; ctx.fillRect(missiles[i].x, missiles[i].y, missiles[i].width, missiles[i].height); ctx.shadowBlur = 0; }
+            for (let i = 0; i < asteroids.length; i++) { ctx.save(); ctx.translate(asteroids[i].x + asteroids[i].size / 2, asteroids[i].y + asteroids[i].size / 2); ctx.rotate(asteroids[i].rotation); const grad = ctx.createRadialGradient(-10, -10, 5, 0, 0, asteroids[i].size); grad.addColorStop(0, '#777'); grad.addColorStop(1, '#222'); ctx.fillStyle = grad; ctx.beginPath(); const sides = 8, radius = asteroids[i].size / 2; ctx.moveTo(radius, 0); for (let j = 1; j <= sides; j++) { const angle = j * 2 * Math.PI / sides, jaggedness = (j % 2 === 0) ? 0.85 : 1.1; ctx.lineTo(radius * jaggedness * Math.cos(angle), radius * jaggedness * Math.sin(angle)); } ctx.closePath(); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+            for (let i = 0; i < particles.length; i++) { ctx.fillStyle = particles[i].color; ctx.globalAlpha = particles[i].life / 30; ctx.beginPath(); ctx.arc(particles[i].x, particles[i].y, particles[i].size, 0, Math.PI * 2); ctx.fill(); } ctx.globalAlpha = 1; ctx.restore();
+        }
+
+        function startGame() {
+            gameActive = true;
+            asteroidsDestroyed = 0;
+            timeLeft = 60;
+            gameTime = 0;
+            powerLevel = 100;
+            firingCooldown = 0;
+            targetReached = false;
+            screenShake = 0;
+            spaceship.y = canvas.height / 2;
+            spaceship.x = 80;
+            spaceship.speed = 0;
+            spaceship.rotation = 0;
+            missiles = [];
+            asteroids = [];
+            particles = [];
+            engineTrails = [];
+
+            // --- AUDIO PLAY ---
+            bgm.currentTime = 0; // Rewind
+            bgm.play().catch(e => console.log("Audio play failed:", e)); // Play music
+            // ------------------
+
+            startScreen.style.display = 'none';
+            gameOverScreen.style.display = 'none';
+            gameCompleteScreen.style.display = 'none';
+            timeDisplay.textContent = 'TIME: ' + timeLeft;
+            scoreDisplay.textContent = 'KILLS: 0/20';
+            powerFill.style.width = '100%';
+            missionStatus.textContent = 'OBJECTIVE: ELIMINATE 20 ASTEROIDS';
+            missionStatus.style.color = "#00ccff";
+            if (asteroidInterval) clearInterval(asteroidInterval);
+            asteroidInterval = setInterval(createAsteroid, 700);
+        }
+
+        function gameOver(reason) {
+            gameActive = false;
+            clearInterval(asteroidInterval);
+
+            // --- AUDIO PAUSE ---
+            bgm.pause();
+            // -------------------
+
+            failureReason.textContent = reason;
+            gameOverScreen.style.display = 'flex';
+        }
+
+        function gameComplete() {
+            gameActive = false;
+            clearInterval(asteroidInterval);
+
+            // --- AUDIO PAUSE ---
+            bgm.pause();
+            // -------------------
+
+            gameCompleteScreen.style.display = 'flex';
+        }
+
+        startBtn.addEventListener('click', startGame);
+        restartBtn.addEventListener('click', startGame);
+
+        // --- INTEGRATION: Send Message to Visual Novel Engine ---
+        goAheadBtn.addEventListener('click', function () {
+            console.log("Player clicked GO AHEAD. Sending signal...");
+            // Send signal to Parent Window (Index.html)
+            window.parent.postMessage("GAME_COMPLETED", "*");
+        });
+
+        const keys = {};
+        window.addEventListener('keydown', function (e) { if (["Space", "ArrowUp", "ArrowDown"].indexOf(e.code) > -1) e.preventDefault(); keys[e.key] = true; if (e.key === ' ' && gameActive) fireMissile(); });
+        window.addEventListener('keyup', function (e) { keys[e.key] = false; });
+        function handleInput() { if (keys['w'] || keys['W'] || keys['ArrowUp']) spaceship.speed = Math.max(spaceship.speed - spaceship.acceleration, -spaceship.maxSpeed); else if (keys['s'] || keys['S'] || keys['ArrowDown']) spaceship.speed = Math.min(spaceship.speed + spaceship.acceleration, spaceship.maxSpeed); else { if (spaceship.speed > 0) spaceship.speed = Math.max(spaceship.speed - spaceship.deceleration, 0); else if (spaceship.speed < 0) spaceship.speed = Math.min(spaceship.speed + spaceship.deceleration, 0); } }
+        function gameLoop() { if (gameActive) handleInput(); update(); draw(); requestAnimationFrame(gameLoop); }
+        document.fonts.load('1em Orbitron').then(() => { initStars(); gameLoop(); });
+    </script>
+</body>
+
+</html>

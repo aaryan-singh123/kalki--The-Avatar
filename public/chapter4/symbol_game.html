@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Panch Tatva Memory</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Lato:wght@400;700&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        :root {
+            --wood-dark: #3e2723;
+            --wood-light: #6d4c41;
+            --gold: #ffd54f;
+            --parchment: #fae3c6;
+        }
+
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #1a0f0d;
+            font-family: 'Lato', sans-serif;
+            user-select: none;
+        }
+
+        /* BACK BUTTON STYLE */
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 10px 20px;
+            background: rgba(62, 39, 35, 0.85);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            border-radius: 6px;
+            font-family: 'Cinzel', serif;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 10000;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(4px);
+        }
+
+        .back-btn:hover {
+            background: var(--wood-light);
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 213, 79, 0.3);
+        }
+
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: radial-gradient(circle at center, #3e2723 0%, #1a0f0d 100%);
+        }
+
+        .ui-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        header {
+            text-align: center;
+            pointer-events: auto;
+            margin-top: 15px;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-weight: 900;
+            font-size: 2rem;
+            color: var(--gold);
+            text-shadow: 0 4px 10px rgba(0, 0, 0, 0.8);
+            margin: 0;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            pointer-events: auto;
+            margin-bottom: 25px;
+        }
+
+        .score-panel {
+            background: linear-gradient(180deg, var(--wood-light), var(--wood-dark));
+            border: 3px solid #281815;
+            border-radius: 50px;
+            padding: 10px 40px;
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.7);
+            color: var(--parchment);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s;
+        }
+
+        .score-panel.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .stat-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            opacity: 0.8;
+            margin-bottom: 2px;
+        }
+
+        .stat-value {
+            font-family: 'Cinzel', serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--gold);
+        }
+
+        #timer.warning {
+            color: #ff5252;
+            animation: pulse 0.8s infinite alternate;
+        }
+
+        @keyframes pulse {
+            to {
+                transform: scale(1.1);
+            }
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: var(--parchment);
+            border: 6px solid var(--wood-dark);
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            max-width: 400px;
+            width: 85%;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 1);
+            color: #3e2723;
+        }
+
+        .modal h2 {
+            font-family: 'Cinzel', serif;
+            font-size: 1.8rem;
+            margin: 0 0 15px 0;
+            border-bottom: 2px solid var(--wood-light);
+            display: inline-block;
+        }
+
+        .btn {
+            background: var(--wood-dark);
+            color: var(--gold);
+            border: 2px solid var(--gold);
+            padding: 12px 35px;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.2s;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            background: var(--wood-light);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 600px) {
+            .score-panel {
+                gap: 20px;
+                padding: 8px 30px;
+                width: 90%;
+                justify-content: center;
+            }
+
+            h1 {
+                font-size: 1.6rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <button class="back-btn" onclick="goBack()">← BACK</button>
+
+    <audio id="game-bgm" loop>
+        <source src="game_bgm.mpeg" type="audio/mpeg">
+    </audio>
+
+    <div id="canvas-container"></div>
+
+    <div class="ui-layer">
+        <header>
+            <h1>Panch Tatva</h1>
+        </header>
+        <div class="stats-container">
+            <div class="score-panel" id="main-score-panel">
+                <div class="stat-box">
+                    <span class="stat-value" id="moves-count">0</span>
+                    <span class="stat-label">Moves</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value" id="timer">1:30</span>
+                    <span class="stat-label">Time</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal active" id="start-modal">
+        <div class="modal-content">
+            <i class="fa-solid fa-scroll" style="font-size: 3rem; color: #5d4037; margin-bottom: 15px;"></i>
+            <h2>Elemental Trial</h2>
+            <p>Reveal the Panch Tatva signs.<br>Match 8 pairs to proceed.</p>
+            <button class="btn" id="start-game-btn">Begin</button>
+        </div>
+    </div>
+
+    <div class="modal" id="end-modal">
+        <div class="modal-content">
+            <div id="modal-icon"></div>
+            <h2 id="modal-title"></h2>
+            <p id="final-stats" style="font-weight: bold; margin: 15px 0; font-size: 1.1rem;"></p>
+            <div id="modal-actions"></div>
+        </div>
+    </div>
+
+    <script>
+        function goBack() {
+            window.parent.postMessage("GO_BACK", "*");
+        }
+
+        let scene, camera, renderer, clock;
+        let cards3D = [];
+        let particles;
+        let selectedCards = [];
+        let isProcessing = false;
+        let isGameOver = true;
+
+        const GAME_DURATION = 90;
+        let timeLeft = GAME_DURATION;
+        let moves = 0;
+        let matches = 0;
+        let timerInterval = null;
+
+        const bgm = document.getElementById("game-bgm");
+        if (bgm) bgm.volume = 0.5;
+
+        function playBgm() { if (bgm) bgm.play().catch(e => console.log("Audio autoplay prevented.")); }
+        function stopBgm() { if (bgm) { bgm.pause(); bgm.currentTime = 0; } }
+
+        const cardData = [
+            { id: "earth", icon: "\uf6fc" }, { id: "water", icon: "\uf773" },
+            { id: "fire", icon: "\uf06d" }, { id: "air", icon: "\uf72e" },
+            { id: "ether", icon: "\uf534" }, { id: "sun", icon: "\uf185" },
+            { id: "moon", icon: "\uf186" }, { id: "tree", icon: "\uf1bb" }
+        ];
+
+        const fullDeck = [...cardData, ...cardData];
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        let sharedGeometry, woodSideMat, woodBackMat;
+
+        async function init() {
+            await document.fonts.load('900 1px "Font Awesome 6 Free"');
+
+            scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x1a0f0d, 0.030);
+
+            camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 1, 16);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            clock = new THREE.Clock();
+            scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+            const light = new THREE.PointLight(0xffaa00, 1.2, 40);
+            light.position.set(5, 10, 10);
+            light.castShadow = true;
+            scene.add(light);
+
+            sharedGeometry = new THREE.BoxGeometry(1.8, 1.8, 0.15);
+            woodSideMat = new THREE.MeshStandardMaterial({ color: 0x3e2723, roughness: 0.9 });
+            woodBackMat = new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.6 });
+
+            createDustParticles();
+
+            window.addEventListener('resize', onWindowResize);
+            window.addEventListener('mousedown', onDocumentMouseDown);
+            window.addEventListener('touchstart', onTouchStart, { passive: false });
+
+            document.getElementById('start-game-btn').onclick = () => {
+                document.getElementById('start-modal').classList.remove('active');
+                playBgm();
+                startGame();
+            };
+
+            animate();
+        }
+
+        function createDustParticles() {
+            const geom = new THREE.BufferGeometry();
+            const count = 100;
+            const pos = new Float32Array(count * 3);
+            for (let i = 0; i < count * 3; i++) pos[i] = (Math.random() - 0.5) * 35;
+            geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+            const mat = new THREE.PointsMaterial({ color: 0xffd54f, size: 0.15, transparent: true, opacity: 0.5 });
+            particles = new THREE.Points(geom, mat);
+            scene.add(particles);
+        }
+
+        function startGame() {
+            isGameOver = false;
+            document.getElementById('main-score-panel').classList.add('visible');
+            setupCards();
+            resetStats();
+            timerInterval = setInterval(updateTimer, 1000);
+        }
+
+        function resetStats() {
+            moves = 0; matches = 0; timeLeft = GAME_DURATION;
+            document.getElementById('moves-count').innerText = "0";
+            document.getElementById('timer').innerText = "1:30";
+            document.getElementById('timer').classList.remove('warning');
+        }
+
+        function setupCards() {
+            cards3D.forEach(c => scene.remove(c));
+            cards3D = [];
+
+            const shuffled = [...fullDeck].sort(() => Math.random() - 0.5);
+            const rows = 4, cols = 4, gap = 2.05;
+            const startX = -(cols - 1) * gap / 2;
+            const startY = (rows - 1) * gap / 2;
+            const verticalOffset = 1.2;
+
+            shuffled.forEach((data, i) => {
+                const card = createCard(data);
+                const targetX = startX + (i % cols) * gap;
+                const targetY = startY - Math.floor(i / cols) * gap + verticalOffset;
+
+                card.position.set(targetX, targetY + 12, 0);
+                card.rotation.set(Math.PI, Math.PI, 0);
+
+                gsap.to(card.position, { x: targetX, y: targetY, z: 0, duration: 0.8, delay: i * 0.06, ease: "back.out(0.8)" });
+                gsap.to(card.rotation, { x: 0, y: 0, z: 0, duration: 0.8, delay: i * 0.06 });
+
+                scene.add(card);
+                cards3D.push(card);
+            });
+        }
+
+        function createCard(data) {
+            const group = new THREE.Group();
+            const mats = [
+                woodSideMat, woodSideMat, woodSideMat, woodSideMat,
+                woodBackMat,
+                createFaceMaterial(data.icon)
+            ];
+            const mesh = new THREE.Mesh(sharedGeometry, mats);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            group.add(mesh);
+            group.userData = { id: data.id, isFlipped: false, isMatched: false };
+            return group;
+        }
+
+        function createFaceMaterial(unicode) {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512; canvas.height = 512;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#fae3c6'; ctx.fillRect(0, 0, 512, 512);
+            ctx.lineWidth = 30; ctx.strokeStyle = '#5d4037'; ctx.strokeRect(15, 15, 482, 482);
+            ctx.fillStyle = '#3e2723'; ctx.font = '900 280px "Font Awesome 6 Free"';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(unicode, 256, 256);
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            return new THREE.MeshBasicMaterial({ map: tex });
+        }
+
+        function onTouchStart(e) {
+            if (e.touches.length > 0) {
+                mouse.x = (e.touches[0].clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(e.touches[0].clientY / window.innerHeight) * 2 + 1;
+                handleInput();
+            }
+        }
+
+        function onDocumentMouseDown(event) {
+            mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+            mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            handleInput();
+        }
+
+        function handleInput() {
+            if (isProcessing || isGameOver) return;
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(cards3D, true);
+            if (intersects.length > 0) {
+                let obj = intersects[0].object;
+                while (obj.parent && !obj.userData.id) obj = obj.parent;
+                if (obj.userData.id && !obj.userData.isFlipped && !obj.userData.isMatched) {
+                    flipCard(obj);
+                }
+            }
+        }
+
+        function flipCard(card) {
+            card.userData.isFlipped = true;
+            gsap.to(card.rotation, { y: Math.PI, duration: 0.4, ease: "power2.out" });
+            selectedCards.push(card);
+
+            if (selectedCards.length === 2) {
+                isProcessing = true;
+                moves++;
+                document.getElementById('moves-count').innerText = moves;
+                setTimeout(checkMatch, 800);
+            }
+        }
+
+        function checkMatch() {
+            const [c1, c2] = selectedCards;
+            if (c1.userData.id === c2.userData.id) {
+                c1.userData.isMatched = c2.userData.isMatched = true;
+                matches++;
+                gsap.to([c1.scale, c2.scale], { x: 1.1, y: 1.1, z: 1.1, duration: 0.2, yoyo: true, repeat: 1 });
+
+                if (matches === 8) endGameState(true);
+            } else {
+                gsap.to([c1.rotation, c2.rotation], { y: 0, duration: 0.4, ease: "power2.inOut" });
+                c1.userData.isFlipped = c2.userData.isFlipped = false;
+            }
+            selectedCards = [];
+            isProcessing = false;
+        }
+
+        function updateTimer() {
+            timeLeft--;
+            if (timeLeft <= 10) document.getElementById('timer').classList.add('warning');
+            const m = Math.floor(timeLeft / 60);
+            const s = timeLeft % 60;
+            document.getElementById('timer').innerText = `${m}:${s < 10 ? '0' + s : s}`;
+            if (timeLeft <= 0) endGameState(false);
+        }
+
+        function endGameState(won) {
+            clearInterval(timerInterval);
+            isGameOver = true;
+            stopBgm();
+
+            const modal = document.getElementById('end-modal');
+            const icon = document.getElementById('modal-icon');
+            const title = document.getElementById('modal-title');
+            const stats = document.getElementById('final-stats');
+            const actions = document.getElementById('modal-actions');
+
+            if (won) {
+                icon.innerHTML = '<i class="fa fa-crown" style="font-size: 4rem; color: #ffd54f"></i>';
+                title.innerText = "Harmony Restored";
+                stats.innerText = `Total Moves: ${moves}`; // Removed Star count
+
+                // ADDED BUTTON WITH POST MESSAGE
+                actions.innerHTML = '<button class="btn" id="continue-btn">Continue</button>';
+                document.getElementById('continue-btn').onclick = function () {
+                    // Send signal to Parent (Story.html)
+                    window.parent.postMessage("GAME_COMPLETED", "*");
+                };
+
+            } else {
+                icon.innerHTML = '<i class="fa fa-skull" style="font-size: 4rem; color: #d32f2f"></i>';
+                title.innerText = "Elements Lost";
+                stats.innerText = "Time Expired";
+                actions.innerHTML = '<button class="btn" onclick="location.reload()">Retry</button>';
+            }
+            modal.classList.add('active');
+        }
+
+        function onWindowResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (particles) particles.rotation.y += 0.0005;
+            renderer.render(scene, camera);
+        }
+
+        window.onload = init;
+    </script>
+</body>
+
+</html>
