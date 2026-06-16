@@ -130,4 +130,4 @@ Built with by a team
 
 ---
 
-> *"Built as a 2nd-year college project — every line of code written by hand."* 🚀
+> "Built as a 2nd-year college project — designed, developed & tested by a team of 5 students." 🚀
