@@ -120,7 +120,7 @@ node server.js
 
 ## 👥 Team
 
-Built with ❤️ by a team of 5 BSC IT students — Mumbai University
+Built with by a team
 
 - **AaryanKumar Singh**
 - **Harsh Bhandari**
