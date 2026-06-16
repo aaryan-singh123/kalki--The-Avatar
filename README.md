@@ -107,11 +107,6 @@ node server.js
 
 ---
 
-## 📸 Screenshots
-
-> *(Add screenshots of the game here — homepage, story scene, mini-game)*
-
----
 
 ## 💡 What I Learned
 
@@ -123,11 +118,15 @@ node server.js
 
 ---
 
-## 👨‍💻 Author
+## 👥 Team
 
-**AaryanKumar Singh**  
-BSC IT — Mumbai University  
-[GitHub](https://github.com/aaryan-singh123) · [Email](mailto:aaksingh909@gmail.com)
+Built with ❤️ by a team of 5 BSC IT students — Mumbai University
+
+- **AaryanKumar Singh**
+- **Harsh Bhandari**
+- **Girjesh Maurya**
+- **Anuj Chaudhary**
+- **Lohit Molli**
 
 ---
 
